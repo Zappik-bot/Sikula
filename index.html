@@ -111,7 +111,7 @@ input[type=text]{width:100%;font:inherit;font-size:20px;padding:12px 14px;border
 <script src="pocitani.js"></script>
 <script>
 // ---------- ukládání ----------
-const VERZE = "12. 12. 2026 (3)";
+const VERZE = "12. 12. 2026 (4)";
 const KLIC = "sikula-v1";
 let S;
 try { S = JSON.parse(localStorage.getItem(KLIC)) || {deti: [], aktivni: null}; } catch (e) { S = {deti: [], aktivni: null}; }
@@ -169,7 +169,7 @@ if (umiMluvit) { nactiHlasy(); speechSynthesis.onvoiceschanged = nactiHlasy; set
 function anglickyHlas() {
  if (!hlasy.length) nactiHlasy();
  const en = hlasy.filter(v => /^en[-_]/i.test(v.lang));
- return en.find(v => /google/i.test(v.name) && /GB/i.test(v.lang)) || en.find(v => /google/i.test(v.name) && /US/i.test(v.lang))
+ return en.find(v => /natural/i.test(v.name) && /GB/i.test(v.lang)) || en.find(v => /natural/i.test(v.name)) || en.find(v => /google/i.test(v.name) && /GB/i.test(v.lang)) || en.find(v => /google/i.test(v.name) && /US/i.test(v.lang))
   || en.find(v => /GB/i.test(v.lang)) || en.find(v => /US/i.test(v.lang)) || en[0] || null;
 }
 function rekni(text) {
