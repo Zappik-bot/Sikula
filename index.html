@@ -108,6 +108,7 @@ input[type=text]{width:100%;font:inherit;font-size:20px;padding:12px 14px;border
 <script src="pocitani.js"></script>
 <script>
 // ---------- ukládání ----------
+const VERZE = "12. 12. 2026 (2)";
 const KLIC = "sikula-v1";
 let S;
 try { S = JSON.parse(localStorage.getItem(KLIC)) || {deti: [], aktivni: null}; } catch (e) { S = {deti: [], aktivni: null}; }
@@ -158,18 +159,28 @@ const zvukOk = () => { ton(660, 0, .12); ton(880, .1, .2); };
 const zvukBad = () => { ton(220, 0, .25, "square"); };
 const zvukFanfara = () => [523, 659, 784, 1047].forEach((f, i) => ton(f, i * .12, .25));
 const umiMluvit = "speechSynthesis" in window;
+// Anglický hlas: telefon načítá hlasy se zpožděním, proto je hledáme opakovaně.
+let hlasy = [];
+const nactiHlasy = () => { try { hlasy = speechSynthesis.getVoices() || []; } catch (e) {} };
+if (umiMluvit) { nactiHlasy(); speechSynthesis.onvoiceschanged = nactiHlasy; setTimeout(nactiHlasy, 500); setTimeout(nactiHlasy, 2000); }
+function anglickyHlas() {
+ if (!hlasy.length) nactiHlasy();
+ const en = hlasy.filter(v => /^en[-_]/i.test(v.lang));
+ return en.find(v => /google/i.test(v.name) && /GB/i.test(v.lang)) || en.find(v => /google/i.test(v.name) && /US/i.test(v.lang))
+  || en.find(v => /GB/i.test(v.lang)) || en.find(v => /US/i.test(v.lang)) || en[0] || null;
+}
 function rekni(text) {
  if (!umiMluvit) return;
  try {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  const hlasy = speechSynthesis.getVoices();
-  u.voice = hlasy.find(v => /^en[-_]GB/i.test(v.lang)) || hlasy.find(v => /^en/i.test(v.lang)) || null;
-  u.lang = u.voice ? u.voice.lang : "en-GB"; u.rate = .85;
+  const v = anglickyHlas();
+  u.lang = v ? v.lang.replace("_", "-") : "en-GB"; // jazyk nastavit vždy, jinak Android čte česky
+  if (v) u.voice = v;
+  u.rate = .85;
   speechSynthesis.speak(u);
  } catch (e) {}
 }
-if (umiMluvit) speechSynthesis.onvoiceschanged = () => {};
 
 function konfety() {
  const barvy = ["#ffb703", "#7c5cff", "#1f9d55", "#ff6b2c", "#3ab0ff", "#ff4d8d"];
@@ -246,6 +257,7 @@ function obrDomu() {
    <h2>🏆 Moje sbírka</h2>
    <button class="karta siroka" id="sbirka"><span class="ik">${odemceno ? SBIRKA[Math.min(odemceno, SBIRKA.length) - 1] : "🥚"}</span><span><b>${Math.min(odemceno, SBIRKA.length)} z ${SBIRKA.length} zvířátek · ${d.odznaky.length} odznaků</b><br><small>${odemceno >= SBIRKA.length ? "Máš všechna! 🎉" : `Další zvířátko za ${20 - d.hvezdy % 20} ⭐`}</small></span></button>
    <p class="mut" style="text-align:center;margin-top:24px"><button class="zpet" id="zmena">Přepnout hráče</button></p>
+   <p class="mut" style="text-align:center;font-size:12px">Verze ${VERZE} · ${(() => { const v = umiMluvit && anglickyHlas(); return v ? "🔊 " + esc(v.name) : "🔇 Anglický hlas nenalezen – v Nastavení telefonu → Převod textu na řeč doinstalujte angličtinu"; })()}</p>
   </div>`;
  uloz();
  app.querySelectorAll("[data-p]").forEach(b => b.onclick = () => obrPredmet(b.dataset.p));
@@ -534,7 +546,11 @@ function obrSbirka() {
 
 // ---------- start ----------
 dite() ? obrDomu() : obrProfily();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator) {
+ navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {});
+ let obnoveno = false; const meloSW = !!navigator.serviceWorker.controller; // když se stáhne nová verze, stránka se jednou sama obnoví
+ navigator.serviceWorker.addEventListener("controllerchange", () => { if (meloSW && !obnoveno) { obnoveno = true; location.reload(); } });
+}
 </script>
 </body>
 </html>
