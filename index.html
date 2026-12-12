@@ -71,6 +71,7 @@ input[type=text]{width:100%;font:inherit;font-size:20px;padding:12px 14px;border
 .zprava{font-weight:800;font-size:21px;margin-bottom:4px}.spodek.ok .zprava{color:var(--ok)}.spodek.bad .zprava{color:var(--bad)}
 .vysv{font-size:16px;margin-bottom:10px}
 .misto{height:170px}
+.moznosti.pismena{grid-template-columns:1fr 1fr}.moznosti.pismena .mozn{text-align:center;font-size:40px;font-weight:800;padding:18px 0}
 .zavod{display:flex;align-items:center;gap:10px;background:#fff0e6;border-radius:14px;padding:8px 12px;font-size:18px;margin-top:6px}.zavod b{font-variant-numeric:tabular-nums;font-size:22px;color:var(--fire)}.zavod span{margin-left:auto;color:var(--mut);font-size:14px}
 .okruhy{display:grid;gap:10px;margin-top:6px}
 .okr{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:12px 14px;text-align:left;min-height:64px}
@@ -355,7 +356,7 @@ function dalsiOtazka() {
   ${q.velkeRepro ? `<button class="repro velke" id="rep">🔊</button><p class="mut" style="text-align:center">Klepni a poslechni si to znovu</p>` : ""}
   ${q.zadani ? `<div class="zadani">${q.repro ? `<button class="repro" id="rep">🔊</button>` : ""}${esc(q.zadani)}</div>` : ""}
   ${q.typ === "sloz" ? `<div class="odpoved" id="odp"></div><div class="dlazdice">${q.dlazdice.map((w, i) => `<button class="dl" data-i="${i}">${esc(w)}</button>`).join("")}</div>`
-   : `<div class="moznosti">${q.opts.map((o, i) => `<button class="mozn" data-i="${i}">${esc(o)}</button>`).join("")}</div>`}
+   : `<div class="moznosti ${q.opts.every(o => o.length <= 2) ? "pismena" : ""}">${q.opts.map((o, i) => `<button class="mozn" data-i="${i}">${esc(o)}</button>`).join("")}</div>`}
   <div class="misto"></div>
  </div>
  <div class="spodek" id="sp"><div class="in"><div id="zpr"></div><button class="tlac" id="kontrola" disabled>Zkontrolovat</button></div></div>`;
@@ -424,7 +425,7 @@ function zkontroluj() {
    d.chyby = d.chyby.filter(c => klicRef(c) !== klic);
    if (d.chyby.length < pred) L.opraveno++;
   }
-  sp.className = "spodek ok"; $("#zpr").innerHTML = `<div class="zprava">✅ ${POCHVALY[Math.floor(Math.random() * POCHVALY.length)]}</div>${q.ref.druh === "en" && q.vysv ? `<div class="vysv">${esc(q.vysv)}</div>` : ""}`;
+  sp.className = "spodek ok"; $("#zpr").innerHTML = `<div class="zprava">✅ ${POCHVALY[Math.floor(Math.random() * POCHVALY.length)]}</div>${q.ref.druh !== "mat" && q.vysv ? `<div class="vysv">${esc(q.vysv)}</div>` : ""}`;
   $("#kontrola").className = "tlac ok";
  } else {
   zvukBad(); L.chyb++;

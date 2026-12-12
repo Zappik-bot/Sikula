@@ -93,25 +93,64 @@ const ANGLICTINA = [
 const SLOVICKA = [
 ];
 
-// ČEŠTINA a další předměty — kvízové otázky: q = otázka, a = správně, spatne = špatné možnosti.
+// ČEŠTINA — vyjmenovaná slova. Zápis: ["slovo s _ na místě písmene", "správné písmeno", "nepovinné vysvětlení"].
+// Špatná možnost i otázka „Doplň i/y“ nebo „Doplň í/ý“ se doplní automaticky.
+function vyjmenovana(id, pismeno, slova) {
+ const druhe = {"y": "i", "i": "y", "ý": "í", "í": "ý"};
+ return {id, nazev: "Vyjmenovaná slova po " + pismeno, ikona: pismeno, otazky: slova.map(([w, a, v]) => ({
+  q: "Doplň " + (a === "y" || a === "i" ? "i/y" : "í/ý") + ": " + w, a, spatne: [druhe[a]],
+  vysv: w.replace("_", a) + " – " + (v || (a === "y" || a === "ý" ? "vyjmenované nebo příbuzné slovo, píšeme y/ý" : "není vyjmenované, píšeme i/í"))
+ }))};
+}
 const CESTINA = [
- {id:"vyj-b", nazev:"Vyjmenovaná slova po B", ikona:"🅱️", otazky:[
-  {q:"Doplň i/y: b_dlet", a:"y", spatne:["i"]},
-  {q:"Doplň i/y: ob_vatel", a:"y", spatne:["i"]},
-  {q:"Doplň i/y: b_strý", a:"y", spatne:["i"]},
-  {q:"Doplň i/y: b_lina", a:"y", spatne:["i"]},
-  {q:"Doplň i/y: kob_la", a:"y", spatne:["i"]},
-  {q:"Doplň í/ý: b_k", a:"ý", spatne:["í"]},
-  {q:"Doplň i/y: náb_tek", a:"y", spatne:["i"]},
-  {q:"Doplň i/y: dob_tek", a:"y", spatne:["i"]},
-  {q:"Doplň i/y: ob_čej", a:"y", spatne:["i"]},
-  {q:"Doplň í/ý: b_lý", a:"í", spatne:["ý"]},
-  {q:"Doplň i/y: b_tva", a:"i", spatne:["y"]},
-  {q:"Doplň i/y: ob_lí", a:"i", spatne:["y"]},
-  {q:"Doplň i/y: b_č", a:"i", spatne:["y"]},
-  {q:"Doplň i/y: Doma máme nový b_t.", a:"y", spatne:["i"]},
-  {q:"Doplň í/ý: Psa nikdo nesmí b_t.", a:"í", spatne:["ý"]}
- ]}
+ vyjmenovana("vyj-b", "B", [
+  ["b_dlet","y"],["ob_vatel","y"],["b_t (bydlíme v něm)","y"],["příb_tek","y"],["náb_tek","y"],["dob_tek","y"],
+  ["ob_čej","y"],["b_strý","y"],["b_lina","y"],["kob_la","y"],["b_k","ý"],["Přib_slav","y"],
+  ["b_lý","í"],["b_č","i"],["b_tva","i"],["ob_lí","i"],["bab_čka","i"],["kab_na","i"],
+  ["Chci b_t doktorem.","ý","být = existovat, je to vyjmenované slovo"],
+  ["Psa nikdo nesmí b_t.","í","bít = tlouct, není vyjmenované"],
+  ["Doma máme nový b_t.","y","byt = kde bydlíme, vyjmenované slovo"]
+ ]),
+ vyjmenovana("vyj-l", "L", [
+  ["sl_šet","y"],["ml_n","ý"],["bl_skat se","ý"],["pol_kat","y"],["pl_nout","y"],["pl_tvat","ý"],
+  ["vzl_kat","y"],["l_sý","y"],["l_tko","ý"],["l_ko","ý"],["l_že","y"],["pel_něk","y"],["pl_š","y"],
+  ["l_dé","i"],["l_st","i"],["l_pa","í"],["kl_ka","i"],["l_mec","í"],["pl_vat","i"],["l_zat","í"],
+  ["V zimě jezdíme na l_žích.","y"],["Na stromě rostou zelené l_sty.","i"]
+ ]),
+ vyjmenovana("vyj-m", "M", [
+  ["m_ (já a ty)","y"],["m_t ruce","ý"],["m_slet","y"],["m_lit se","ý"],["hm_z","y"],["m_š","y"],
+  ["hlem_žď","ý"],["zam_kat","y"],["sm_kat","ý"],["chm_ří","ý"],["Litom_šl","y"],
+  ["m_lý","i"],["m_sto","í"],["m_nce","i"],["sm_ch","í"],["m_r","í"],
+  ["M_ jsme doma.","y","my = osobní zájmeno, vyjmenované slovo"],
+  ["Dej m_ to.","i","mi = mně, není vyjmenované"],
+  ["Po obědě si m_ju ruce.","y","myju je od mýt, vyjmenované slovo"],
+  ["Promiň, m_lil jsem se.","ý","mýlit se je vyjmenované slovo"]
+ ]),
+ vyjmenovana("vyj-p", "P", [
+  ["p_cha","ý"],["p_tel","y"],["p_sk","y"],["netop_r","ý"],["slep_š","ý"],["p_l","y"],["kop_to","y"],
+  ["klop_tat","ý"],["třp_tit se","y"],["zp_tovat","y"],["p_kat","y"],["p_r (plevel)","ý"],["p_řit se","ý"],
+  ["p_vo","i"],["p_sek","í"],["p_la","i"],["p_t vodu","í"],["p_rko","í"],["p_stole","i"],
+  ["Kůň má kop_ta.","y"],["Na louce létají včely a sbírají p_l.","y"]
+ ]),
+ vyjmenovana("vyj-s", "S", [
+  ["s_n","y"],["s_tý","y"],["s_r","ý"],["s_rový","y"],["s_chravý","y"],["us_chat","y"],["s_kora","ý"],
+  ["s_ček","ý"],["s_pat","y"],["s_sel","y"],["s_čet","y"],["s_kat","y"],
+  ["s_to","í"],["s_lný","i"],["s_la","í"],["s_rup","i"],["mas_vní","i"],
+  ["Na chleba si dám s_r.","ý"],["Po obědě jsem s_tý.","y"],["Had s_čí.","y"]
+ ]),
+ vyjmenovana("vyj-v", "V", [
+  ["v_ (ty a on)","y"],["v_soký","y"],["v_t (jako vlk na měsíc)","ý"],["v_skat","ý"],["zv_kat si","y"],["žv_kat","ý"],
+  ["v_dra","y"],["v_r (sova)","ý"],["v_žle","y"],["pov_k","y"],["v_let","ý"],["v_lézt","y"],
+  ["v_dět","i"],["v_tr","í"],["v_la","í"],["zv_ře","í"],["v_dlička","i"],["v_no","í"],
+  ["V_ jste skvělí!","y","vy = osobní zájmeno, vyjmenované slovo"],
+  ["Vlk v_je na měsíc.","y","vyje je od výt, vyjmenované slovo"],
+  ["V_dím tě!","i","vidět není vyjmenované"]
+ ]),
+ vyjmenovana("vyj-z", "Z", [
+  ["brz_","y"],["jaz_k","y"],["naz_vat","ý"],["Ruz_ně","y"],
+  ["z_ma","i"],["z_tra","í"],["z_vat","í"],["z_sk","i"],
+  ["Vyplázl na mě jaz_k.","y"],["Přijď brz_!","y"]
+ ])
 ];
 
 // PŘEDMĚTY A OKRUHY — co předmět, to karta; okruhy se v předmětu zaškrtávají.
