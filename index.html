@@ -71,6 +71,9 @@ input[type=text]{width:100%;font:inherit;font-size:20px;padding:12px 14px;border
 .zprava{font-weight:800;font-size:21px;margin-bottom:4px}.spodek.ok .zprava{color:var(--ok)}.spodek.bad .zprava{color:var(--bad)}
 .vysv{font-size:16px;margin-bottom:10px}
 .misto{height:170px}
+.sloupec{font:800 44px/1.25 ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;text-align:right;width:max-content;min-width:180px;margin:14px auto 22px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.sloupec span{float:left;margin-right:24px;color:var(--pri)}
+.sloupec .cara{border-top:4px solid var(--ink);margin:6px 0 4px}.sloupec .otaz{color:var(--mut)}
 .moznosti.pismena{grid-template-columns:1fr 1fr}.moznosti.pismena .mozn{text-align:center;font-size:40px;font-weight:800;padding:18px 0}
 .zavod{display:flex;align-items:center;gap:10px;background:#fff0e6;border-radius:14px;padding:8px 12px;font-size:18px;margin-top:6px}.zavod b{font-variant-numeric:tabular-nums;font-size:22px;color:var(--fire)}.zavod span{margin-left:auto;color:var(--mut);font-size:14px}
 .okruhy{display:grid;gap:10px;margin-top:6px}
@@ -108,7 +111,7 @@ input[type=text]{width:100%;font:inherit;font-size:20px;padding:12px 14px;border
 <script src="pocitani.js"></script>
 <script>
 // ---------- ukládání ----------
-const VERZE = "12. 12. 2026 (2)";
+const VERZE = "12. 12. 2026 (3)";
 const KLIC = "sikula-v1";
 let S;
 try { S = JSON.parse(localStorage.getItem(KLIC)) || {deti: [], aktivni: null}; } catch (e) { S = {deti: [], aktivni: null}; }
@@ -280,6 +283,8 @@ function obrPredmet(pid) {
   <div class="okruhy">${bezne.map(radek).join("")}</div>
   ${skolni.length ? `<h2>📚 Slovíčka ze školy</h2><div class="okruhy">${skolni.map(radek).join("")}</div>` : ""}
   ${pr.rozsah ? `<h2>Do kolika počítáme?</h2><div class="avatary">${ROZSAHY.map(r => `<button data-r="${r}" class="${d.rozsah === r ? "vyb" : ""}" style="width:auto;padding:0 14px;font-size:19px;font-weight:800">${fmt(r)}</button>`).join("")}</div>` : ""}
+  ${pid === "mat" ? `<h2>✏️ Jak zobrazit příklady?</h2>
+  <button class="okr ${d.podSebou ? "zap" : ""}" id="podsebou"><span class="chk">${d.podSebou ? "✓" : ""}</span><span class="t">Počítat pod sebou<br><small>Čísla pod sebou jako v sešitě (sčítání, odčítání, násobení). Dělení zůstane v řádku.</small></span></button>` : ""}
   <h2>🔢 Kolik otázek?</h2>
   <div class="avatary">${POCTY.map(n => `<button data-n="${n}" class="${pocet(d) === n ? "vyb" : ""}" style="width:auto;padding:0 16px;font-size:19px;font-weight:800">${n}</button>`).join("")}</div>
   <h2>🏁 Závod s časem</h2>
@@ -299,6 +304,7 @@ function obrPredmet(pid) {
  app.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { d.rozsah = +b.dataset.r; uloz(); znovu(); });
  app.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { d.cas = +b.dataset.c; uloz(); znovu(); });
  $("#start").onclick = () => spustLekci({druh: "predmet", pid});
+ const ps = $("#podsebou"); if (ps) ps.onclick = () => { d.podSebou = !d.podSebou; uloz(); znovu(); };
  app.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { d.pocet = +b.dataset.n; uloz(); znovu(); });
  $("#zavod").onclick = () => { d.zavod = !d.zavod; uloz(); znovu(); };
 }
@@ -323,7 +329,7 @@ function otazkaKviz(pid, oid, i) {
  const o = okruh(pid, oid), x = o.otazky[i];
  return {ref: {druh: "kviz", pid, oid, i}, typ: "kviz", nadpis: o.nazev, zadani: x.q, a: x.a, opts: mix([x.a, ...x.spatne]), vysv: x.vysv || ""};
 }
-function matZP(p) { return {ref: {druh: "mat", p}, typ: "mat", nadpis: "Spočítej", zadani: p.q, a: p.a, opts: mix(p.opts), vysv: p.vysv}; }
+function matZP(p) { return {ref: {druh: "mat", p}, typ: "mat", sl: p.sl, nadpis: "Spočítej", zadani: p.q, a: p.a, opts: mix(p.opts), vysv: p.vysv}; }
 const uroven = max => max <= 20 ? 1 : max <= 100 ? 2 : 3;
 function zRef(ref) {
  if (ref.druh === "en") return okruh(ref.pid, ref.oid) ? otazkaEn(ref.pid, ref.oid, ref.i) : null;
@@ -366,7 +372,8 @@ function dalsiOtazka() {
   ${dite().cas ? `<div class="cas"><i id="cb"></i></div>` : ""}
   ${q.scena ? `<div class="scena">💡 ${esc(q.scena)}</div>` : ""}
   ${q.velkeRepro ? `<button class="repro velke" id="rep">🔊</button><p class="mut" style="text-align:center">Klepni a poslechni si to znovu</p>` : ""}
-  ${q.zadani ? `<div class="zadani">${q.repro ? `<button class="repro" id="rep">🔊</button>` : ""}${esc(q.zadani)}</div>` : ""}
+  ${q.sl && q.sl.op !== ":" && dite().podSebou ? `<div class="sloupec"><div>${q.sl.a}</div><div><span>${q.sl.op}</span>${q.sl.b}</div><div class="cara"></div><div class="otaz">?</div></div>`
+  : q.zadani ? `<div class="zadani">${q.repro ? `<button class="repro" id="rep">🔊</button>` : ""}${esc(q.zadani)}</div>` : ""}
   ${q.typ === "sloz" ? `<div class="odpoved" id="odp"></div><div class="dlazdice">${q.dlazdice.map((w, i) => `<button class="dl" data-i="${i}">${esc(w)}</button>`).join("")}</div>`
    : `<div class="moznosti ${q.opts.every(o => o.length <= 2) ? "pismena" : ""}">${q.opts.map((o, i) => `<button class="mozn" data-i="${i}">${esc(o)}</button>`).join("")}</div>`}
   <div class="misto"></div>

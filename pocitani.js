@@ -84,5 +84,5 @@ function prikladTrenink(max, ops) {
  const kroky = max <= 20 ? [1, 2, 3] : max <= 100 ? [1, 10, 2] : max <= 1000 ? [1, 10, 100] : [10, 100, 1000];
  const r = blizka(v, kroky, fmt);
  r.opts.sort(() => Math.random() - .5);
- return {q: `${fmt(a)} ${op} ${fmt(b)} = ?`, a: r.a, opts: r.opts, vysv: `${fmt(a)} ${op} ${fmt(b)} = ${fmt(v)}`};
+ return {q: `${fmt(a)} ${op} ${fmt(b)} = ?`, sl: {a: fmt(a), op, b: fmt(b)}, a: r.a, opts: r.opts, vysv: `${fmt(a)} ${op} ${fmt(b)} = ${fmt(v)}`};
 }
