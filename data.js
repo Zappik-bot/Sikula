@@ -287,59 +287,121 @@ const CESTINA = [
 
 // SLOVNÍ DRUHY — seznamy slov podle druhu (číslo = pořadí slovního druhu ve škole).
 const DRUHY = [
- {n:1, nazev:"podstatné jméno", tip:"kdo? co? – osoby, zvířata, věci", slova:["pes","škola","kolo","maminka","strom","Praha","auto","kočka","jablko","radost"]},
- {n:2, nazev:"přídavné jméno", tip:"jaký? čí? – vlastnosti", slova:["malý","zelený","rychlý","krásný","veselý","dřevěný","velký","sladký","studený","chytrý"]},
- {n:3, nazev:"zájmeno", tip:"zastupuje jméno: já, ty, můj, ten…", slova:["já","ty","on","my","vy","můj","tvůj","náš","ten","kdo"]},
- {n:4, nazev:"číslovka", tip:"kolik? kolikátý?", slova:["jeden","dva","pět","deset","sto","první","třetí","dvakrát","osm","dvacet"]},
+ {n:1, nazev:"podstatné jméno", tip:"kdo? co? – osoby, zvířata, věci", slova:["pes","škola","kolo","maminka","strom","Praha","auto","kočka","jablko","radost","plavání","zpěv"]},
+ {n:2, nazev:"přídavné jméno", tip:"jaký? čí? – vlastnosti", slova:["malý","zelený","rychlý","krásný","veselý","dřevěný","velký","sladký","studený","chytrý","babiččin","jarní"]},
+ {n:3, nazev:"zájmeno", tip:"zastupuje jméno: já, ty, můj, ten…", slova:["já","ty","on","my","vy","můj","tvůj","náš","ten","kdo","co","nikdo","jeho"]},
+ {n:4, nazev:"číslovka", tip:"kolik? kolikátý? kolikrát?", slova:["jeden","dva","pět","deset","sto","první","třetí","dvakrát","osm","dvacet","druhý"]},
  {n:5, nazev:"sloveso", tip:"co dělá? – činnost", slova:["běžet","skákat","spí","čte","kreslit","jíst","zpívá","plave","psát","hraje"]},
- {n:6, nazev:"příslovce", tip:"jak? kde? kdy?", slova:["rychle","dnes","včera","venku","nahoře","dobře","často","tady","zítra","pomalu"]},
- {n:7, nazev:"předložka", tip:"stojí před jménem: na, v, do, pod…", slova:["na","v","do","pod","nad","za","bez","k","u","od"]},
+ {n:6, nazev:"příslovce", tip:"jak? kde? kdy? kam? – blíže určuje děj", slova:["rychle","dnes","včera","venku","nahoře","dobře","často","tady","zítra","pomalu","domů","doma","pěšky","potichu","daleko","brzy","pozdě","nikdy","vždycky","všude","dole","hlasitě","pěkně","spolu","kde","kdy","jak","sem","tam","letos"]},
+ {n:7, nazev:"předložka", tip:"stojí před jménem: na, v, do, pod…", slova:["na","v","do","pod","nad","za","bez","k","u","od","přes","mezi","podle"]},
  {n:8, nazev:"spojka", tip:"spojuje slova a věty: a, ale, nebo…", slova:["a","ale","nebo","protože","že","když","aby"]},
  {n:9, nazev:"částice", tip:"ať, kéž, ano, ne, prý…", slova:["ať","kéž","ano","ne","prý"]},
- {n:10, nazev:"citoslovce", tip:"zvuky a pocity: haf, bum, hurá…", slova:["haf","bum","hurá","mňau","bác","au","pst","hop"]}
+ {n:10, nazev:"citoslovce", tip:"zvuky a pocity: haf, bum, hurá…", slova:["haf","bum","hurá","mňau","bác","au","pst","hop","fuj"]}
 ];
+// Se kterými druhy se který druh nejčastěji plete — dávají se do nabídky přednostně.
+const MATOUCI = {1:[2,5,6,3], 2:[6,4,3,1], 3:[2,4,1,9], 4:[2,6,1,3], 5:[1,6,2,10], 6:[2,7,4,8,1,3], 7:[6,8,9,3], 8:[9,7,6,3], 9:[8,10,6,3], 10:[9,5,6,1]};
 function nahodneJine(kde, krome, kolik) { return kde.filter(x => x !== krome).sort(() => Math.random() - .5).slice(0, kolik); }
+// 5 špatných názvů druhů (celkem 6 možností), napřed ty matoucí.
+function spatneDruhy(n, max = 10) {
+ const mat = (MATOUCI[n] || []).filter(m => m <= max).sort(() => Math.random() - .5).slice(0, 3);
+ const zbytek = DRUHY.filter(d => d.n <= max && d.n !== n && !mat.includes(d.n)).map(d => d.n).sort(() => Math.random() - .5);
+ return [...mat, ...zbytek].slice(0, 5).map(m => DRUHY[m - 1].nazev);
+}
+const vysvDruh = (w, d, rada) => `${w} – ${d.n}. ${d.nazev}. ${rada || `(${d.tip})`}`;
 function urcovani(id, nazev, ikona, max) {
- const druhy = DRUHY.filter(d => d.n <= max), jmena = druhy.map(d => d.nazev);
- return {id, nazev, ikona, skupina:"Slovní druhy", otazky: druhy.flatMap(d => d.slova.map(w => ({
-  q: `Jaký slovní druh je slovo „${w}“?`, a: d.nazev, spatne: nahodneJine(jmena, d.nazev, 3), vysv: `${w} – ${d.n}. ${d.nazev} (${d.tip})`
+ return {id, nazev, ikona, skupina:"Slovní druhy", otazky: DRUHY.filter(d => d.n <= max).flatMap(d => d.slova.map(w => ({
+  q: `Jaký slovní druh je slovo „${w}“?`, a: d.nazev, spatne: spatneDruhy(d.n, max), vysv: vysvDruh(w, d)
  })))};
 }
 function najdiDruh() {
  const ot = [];
- DRUHY.filter(d => d.n <= 6).forEach(d => {
-  for (let k = 0; k < 3; k++) {
+ DRUHY.forEach(d => {
+  const kolik = d.n === 6 ? 8 : d.n <= 5 ? 3 : 2;
+  for (let k = 0; k < kolik; k++) {
    const spravne = d.slova[(k * 3) % d.slova.length];
-   const jine = nahodneJine(DRUHY, d, 3).map(x => x.slova[Math.floor(Math.random() * x.slova.length)]);
-   ot.push({q: `Které slovo je ${d.nazev}?`, a: spravne, spatne: jine, vysv: `${spravne} – ${d.n}. ${d.nazev} (${d.tip})`});
+   const jine = nahodneJine(DRUHY, d, 5).map(x => x.slova[Math.floor(Math.random() * x.slova.length)]);
+   ot.push({q: `Které slovo je ${d.nazev}?`, a: spravne, spatne: jine, vysv: vysvDruh(spravne, d)});
   }
  });
  return {id:"sd-najdi", nazev:"Najdi slovní druh", ikona:"🔍", skupina:"Slovní druhy", otazky: ot};
 }
-// Věty: [věta, slovo, číslo slovního druhu]
+// Věty: [věta s *podtrženým* slovem, číslo slovního druhu, nápověda?]
 const VETY_DRUHY = [
- ["Malý pes běží rychle.","Malý",2],["Malý pes běží rychle.","pes",1],["Malý pes běží rychle.","běží",5],["Malý pes běží rychle.","rychle",6],
- ["Já a Tom jdeme do školy.","Já",3],["Já a Tom jdeme do školy.","a",8],["Já a Tom jdeme do školy.","do",7],["Já a Tom jdeme do školy.","jdeme",5],
- ["Na stole leží tři jablka.","Na",7],["Na stole leží tři jablka.","tři",4],["Na stole leží tři jablka.","jablka",1],
- ["Hurá, dnes nepršelo!","Hurá",10],["Hurá, dnes nepršelo!","dnes",6],
- ["Maminka peče, ale táta spí.","ale",8],["Maminka peče, ale táta spí.","peče",5],
- ["Náš zelený traktor stojí venku.","Náš",3],["Náš zelený traktor stojí venku.","zelený",2],["Náš zelený traktor stojí venku.","venku",6],
- ["Ať přijdeš včas!","Ať",9],["Pes dělá haf.","haf",10],
- ["Bez čepice nechoď ven.","Bez",7],["Bez čepice nechoď ven.","čepice",1],
- ["Druhý den jsme jeli k babičce.","Druhý",4],["Druhý den jsme jeli k babičce.","k",7]
+ ["Malý pes běží *rychle*.",6,"Běží jak? Rychle."],["*Malý* pes běží rychle.",2],["Malý *pes* běží rychle.",1],["Malý pes *běží* rychle.",5],
+ ["Babička bydlí *daleko*.",6,"Bydlí kde? Daleko."],["*Zítra* pojedeme na hory.",6,"Pojedeme kdy? Zítra."],["Zítra pojedeme *na* hory.",7],
+ ["Děti si hrají *venku*.",6,"Hrají si kde? Venku."],["Tomáš zpívá *falešně*.",6,"Zpívá jak? Falešně."],
+ ["Ema *často* chodí do knihovny.",6,"Chodí jak často? Často."],["Ema často chodí *do* knihovny.",7],
+ ["Kočka spí *nahoře* na skříni.",6,"Spí kde? Nahoře."],["Pojď *sem*!",6,"Pojď kam? Sem."],
+ ["*Ráno* jsme vstali brzy.",6,"Vstali jsme kdy? Ráno. Tady je to příslovce, ne podstatné jméno."],["Ráno jsme vstali *brzy*.",6,"Vstali jsme kdy? Brzy."],["Ráno jsme *vstali* brzy.",5],
+ ["Anička píše *pěkně*.",6,"Píše jak? Pěkně. (Pěkný by bylo přídavné jméno.)"],["Jdeme *domů*.",6,"Jdeme kam? Domů. Není to podstatné jméno – to by byl dům."],
+ ["Večer čteme *spolu* pohádku.",6,"Čteme jak? Spolu."],["*Kde* máš boty?",6,"Kde, kdy, kam, jak jsou příslovce."],["*Jak* se máš?",6,"Kde, kdy, kam, jak jsou příslovce."],
+ ["Cyril *nikdy* nelže.",6,"Nelže kdy? Nikdy."],["Na výlet jsme šli *pěšky*.",6,"Šli jsme jak? Pěšky."],["Mluv prosím *potichu*.",6,"Mluv jak? Potichu."],
+ ["Letadlo letí *vysoko*.",6,"Letí kde? Vysoko."],["Bratr se *hlasitě* zasmál.",6,"Zasmál se jak? Hlasitě."],["Vlak přijel *pozdě*.",6,"Přijel kdy? Pozdě."],
+ ["Pes leží *dole* pod stolem.",6,"Leží kde? Dole."],["Pes leží dole *pod* stolem.",7],
+ ["*Plavání* mě moc baví.",1,"Co mě baví? Plavání. Je to název činnosti, ale je to podstatné jméno."],["Ema má z dárku velkou *radost*.",1],["*Ráno* bylo mrazivé.",1,"Co bylo mrazivé? Ráno. Tady je to podstatné jméno."],
+ ["Tomáš má *rychlé* kolo.",2,"Jaké kolo? Rychlé."],["*Babiččin* koláč voní.",2,"Čí koláč? Babiččin."],["Anička nosí *zelenou* čepici.",2],
+ ["*Já* a Tom jdeme do školy.",3],["Já *a* Tom jdeme do školy.",8],["*Náš* zelený traktor stojí venku.",3],["Náš zelený traktor stojí *venku*.",6,"Stojí kde? Venku."],
+ ["Vidím *je* na hřišti.",3,"Vidím koho? Je (= ony). Zastupuje jméno, je to zájmeno."],["Dnes *je* pondělí.",5,"Tady je to sloveso být (co je? pondělí)."],
+ ["*Nikdo* nepřišel.",3],["*Co* máš v tašce?",3,"Co se ptá na věc – je to zájmeno. (Kde, kdy, jak jsou příslovce.)"],["To je *jeho* míč.",3],
+ ["Na stole leží *tři* jablka.",4],["*Druhý* den jsme jeli k babičce.",4,"Kolikátý den? Druhý. Vypadá jako přídavné jméno, ale je to číslovka."],
+ ["Skočil jsem *dvakrát*.",4,"Kolikrát? Dvakrát – číslovka."],["Ema doběhla *první*.",4,"Kolikátá? První – číslovka."],
+ ["Maminka *peče* buchty.",5],["*Bez* čepice nechoď ven.",7],["Kočka skočila *na* stůl.",7],["Šli jsme *kolem* rybníka.",7,"Kolem čeho? Za ním je jméno (rybníka), proto předložka."],
+ ["Maminka peče, *ale* táta spí.",8],["Vezmi si deštník, *protože* prší.",8],["*Když* prší, zůstaneme doma.",8,"Když spojuje dvě věty – spojka. (Kdy by bylo příslovce.)"],
+ ["Chceš čaj, *nebo* kakao?",8],["Řekl, *že* přijde.",8],
+ ["*Ať* přijdeš včas!",9],["*Kéž* by už byly Vánoce!",9],["Byl *prý* nemocný.",9],["*Ano*, půjdu s tebou.",9],
+ ["*Hurá*, dnes nepršelo!",10],["Hurá, *dnes* nepršelo!",6,"Nepršelo kdy? Dnes."],["Pes dělá *haf*.",10],["*Au*, to bolí!",10],["*Fuj*, to je kyselé!",10]
 ];
-function druhVeVete() {
- const jmena = DRUHY.map(d => d.nazev);
- return {id:"sd-veta", nazev:"Slovní druh ve větě", ikona:"📝", skupina:"Slovní druhy", otazky: VETY_DRUHY.map(([v, w, n]) => {
-  const d = DRUHY[n - 1];
-  return {q: `„${v}“ – jaký slovní druh je „${w}“?`, a: d.nazev, spatne: nahodneJine(jmena, d.nazev, 3), vysv: `${w} – ${d.n}. ${d.nazev} (${d.tip})`};
+// Sporná slova — stejné nebo podobné slovo jednou jako jeden druh, podruhé jako jiný.
+const VETY_SPORNE = [
+ ["Šli jsme *kolem* rybníka.",7,"Kolem čeho? Za ním je jméno (rybníka) → předložka."],["Auto projelo *kolem*.",6,"Projelo kde? Kolem. Za ním žádné jméno není → příslovce."],
+ ["Sedím *vedle* Emy.",7,"Vedle koho? Stojí před jménem → předložka."],["Bydlíme hned *vedle*.",6,"Bydlíme kde? Vedle. Žádné jméno za ním → příslovce."],
+ ["*Naproti* škole je park.",7,"Stojí před jménem (škole) → předložka."],["Bydlí hned *naproti*.",6,"Bydlí kde? Naproti. Žádné jméno za ním → příslovce."],
+ ["*Blízko* lesa stojí chata.",7,"Blízko čeho? Lesa – stojí před jménem → předložka."],["Chata je *blízko*.",6,"Chata je kde? Blízko → příslovce."],
+ ["*Ráno* bylo mrazivé.",1,"Co bylo mrazivé? Ráno → podstatné jméno."],["*Ráno* jdu do školy.",6,"Jdu kdy? Ráno → příslovce."],
+ ["*Večer* byl klidný.",1,"Co byl klidný? Večer → podstatné jméno."],["*Večer* si čteme.",6,"Čteme si kdy? Večer → příslovce."],
+ ["Vidím *je* na hřišti.",3,"Vidím koho? Je (= ony) → zájmeno."],["Venku *je* zima.",5,"Co dělá zima? Je → sloveso být."],
+ ["Tomáš má *rychlé* kolo.",2,"Jaké kolo? Rychlé → přídavné jméno."],["Tomáš jede *rychle*.",6,"Jede jak? Rychle → příslovce."],
+ ["Anička je *dobrá* kamarádka.",2,"Jaká kamarádka? Dobrá → přídavné jméno."],["Anička vaří *dobře*.",6,"Vaří jak? Dobře → příslovce."],
+ ["Venku je *ošklivé* počasí.",2,"Jaké počasí? Ošklivé → přídavné jméno."],["Dnes je venku *ošklivo*.",6,"Je jak? Ošklivo → příslovce."],
+ ["*Plavání* mě baví.",1,"Co mě baví? Plavání → podstatné jméno (název činnosti)."],["Rád *plavu*.",5,"Co dělám? Plavu → sloveso."],
+ ["*Kdy* přijdeš?",6,"Kdy se ptá na čas → příslovce."],["*Když* přijdeš, zahrajeme si.",8,"Když spojuje dvě věty → spojka."],
+ ["*Co* děláš?",3,"Co se ptá na věc → zájmeno."],["*Kde* jsi?",6,"Kde se ptá na místo → příslovce."],
+ ["Jdu *domů*.",6,"Jdu kam? Domů → příslovce."],["Jsme *doma*.",6,"Jsme kde? Doma → příslovce."],["Bydlíme v novém *domě*.",1,"V čem? V domě → podstatné jméno."],
+ ["*Druhý* den pršelo.",4,"Kolikátý den? Druhý → číslovka, i když vypadá jako přídavné jméno."],["*Dvakrát* jsem spadl.",4,"Kolikrát? Dvakrát → číslovka."],
+ ["*Ne*, nechci.",9,"Ano a ne jsou částice."],["*Babiččin* koláč voní.",2,"Čí koláč? Babiččin → přídavné jméno."],["*Jeho* pes je hodný.",3,"Čí pes? Jeho – zastupuje jméno → zájmeno."]
+];
+function vetyOkruh(id, nazev, ikona, vety) {
+ return {id, nazev, ikona, skupina:"Slovní druhy", otazky: vety.map(([v, n, rada]) => {
+  const d = DRUHY[n - 1], w = v.match(/\*([^*]+)\*/)[1];
+  return {q: `„${v}“`, a: d.nazev, spatne: spatneDruhy(n), vysv: vysvDruh(w, d, rada)};
+ })};
+}
+// Najdi příslovce: ve větě je právě jedno příslovce (*označené*), na výběr jsou všechna slova věty.
+const VETY_PRISLOVCE = [
+ ["Malý hnědý pes běží *rychle* k lesu.","Běží jak?"],["*Zítra* pojedeme s tátou na hory.","Pojedeme kdy?"],["Děti si na zahradě hrají *venku*.","Hrají si kde?"],
+ ["Naše stará kočka spí *nahoře* na skříni.","Spí kde?"],["Anička píše do sešitu *pěkně*.","Píše jak?"],["Ranní vlak do Brna přijel *pozdě*.","Přijel kdy?"],
+ ["Velké bílé letadlo letí *vysoko*.","Letí kde?"],["Tomáš zpívá ve sboru *falešně*.","Zpívá jak?"],["Moje milá babička bydlí *daleko*.","Bydlí kde?"],
+ ["*Ráno* vstáváme do školy v sedm.","Vstáváme kdy?"],["Mluv na malé miminko *potichu*.","Mluv jak?"],["Jdeme s kamarádkou Emou *domů*.","Jdeme kam?"],
+ ["Můj kamarád Cyril *nikdy* nelže.","Nelže kdy?"],["*Kde* máš svou novou aktovku?","Kde se ptá na místo."],["Náš dědeček chodí o holi *pomalu*.","Chodí jak?"],
+ ["Na výlet k hradu jsme šli *pěšky*.","Šli jsme jak?"],["Naše hodná babička bydlí *vedle*.","Bydlí kde?"],["*Večer* si s maminkou čteme pohádku.","Čteme kdy?"],
+ ["Sousedův velký pes štěká *hlasitě*.","Štěká jak?"],["Červené auto s hasiči projelo *kolem*.","Projelo kde?"],["Ema *často* kreslí koně a jednorožce.","Kreslí jak často?"],
+ ["Klíče od auta leží *dole* v šuplíku.","Leží kde?"],["Ten čokoládový dort voní *sladce*.","Voní jak?"],["Přijď za mnou s míčem *zítra*.","Přijď kdy?"]
+];
+function najdiPrislovce() {
+ return {id:"sd-prislovce", nazev:"Najdi příslovce ve větě", ikona:"🎯", skupina:"Slovní druhy", otazky: VETY_PRISLOVCE.map(([v, rada]) => {
+  // první slovo malým písmenem (kromě jmen), aby velké písmeno nenapovídalo
+  const male = t => ["Tomáš", "Ema", "Cyril", "Anička"].includes(t) ? t : t.toLowerCase();
+  const slova = v.replace(/\*/g, "").replace(/[.,!?]/g, "").split(" ").map((t, i) => i ? t : male(t)), w = male(v.match(/\*([^*]+)\*/)[1]);
+  return {q: `Které slovo je příslovce?\n„${v.replace(/\*/g, "")}“`, a: w, spatne: slova.filter(s => s !== w), vysv: `${w} – příslovce. ${rada} ${w[0].toUpperCase() + w.slice(1)}.`};
  })};
 }
 CESTINA.push(
  urcovani("sd-ohebne", "Slovní druhy 1–5", "🧩", 5),
  urcovani("sd-vse", "Všech 10 slovních druhů", "🔟", 10),
  najdiDruh(),
- druhVeVete()
+ vetyOkruh("sd-veta", "Urči podtržené slovo ve větě", "📝", VETY_DRUHY),
+ najdiPrislovce(),
+ vetyOkruh("sd-sporne", "Sporná slova", "🤔", VETY_SPORNE)
 );
 const SKUPINY_IKONY = {"Vyjmenovaná slova": "🔠", "Slovní druhy": "🧩", "Pravopis": "✍️", "Hlásky": "🔤", "Vánoce": "🎄", "Superhrdinové": "🦸", "Mezinárodní dny": "🌍"};
 
