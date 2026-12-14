@@ -106,7 +106,24 @@ const ANGLICTINA = [
   {cz:"Bú!", en:"Boo!", s:"Chceš kamaráda vylekat."},
   {cz:"To je strašidelné!", en:"That's scary!"},
   {cz:"Za co jsi převlečený?", en:"What are you dressed as?", s:"Kamarád přišel v kostýmu a nepoznáš, kdo to je."},
-  {cz:"Jsem upír.", en:"I'm a vampire."}
+  {cz:"Jsem upír.", en:"I'm a vampire."},
+  {cz:"Na Halloween nosím kostým.", en:"I wear a costume on Halloween."},
+  {cz:"Vidím ducha!", en:"I can see a ghost!"},
+  {cz:"Nebojím se duchů.", en:"I'm not scared of ghosts.", s:"Kamarád tě straší, ale ty jsi statečný(á)."},
+  {cz:"V tom domě straší.", en:"That house is haunted."},
+  {cz:"Upír spí v rakvi.", en:"The vampire sleeps in a coffin."},
+  {cz:"Upír pije krev.", en:"The vampire drinks blood."},
+  {cz:"Čarodějnice létá na koštěti.", en:"The witch flies on a broom."},
+  {cz:"Vyřezáváme dýni.", en:"We are carving a pumpkin."},
+  {cz:"Netopýři létají v noci.", en:"Bats fly at night."},
+  {cz:"Kostlivec tancuje.", en:"The skeleton is dancing."},
+  {cz:"Mumie se probudila!", en:"The mummy woke up!"},
+  {cz:"Na zdi je velký pavouk.", en:"There is a big spider on the wall."},
+  {cz:"Pavouk dělá pavučinu.", en:"The spider is making a web."},
+  {cz:"Pojďme koledovat!", en:"Let's go trick-or-treating!", s:"Je Halloween a máte kostýmy."},
+  {cz:"Můžu dostat bonbon, prosím?", en:"Can I have a sweet, please?"},
+  {cz:"Mám plný pytel bonbonů.", en:"I have a bag full of sweets."},
+  {cz:"To je můj nejlepší kostým!", en:"This is my best costume!"}
  ]},
  {id:"vanoce", nazev:"Vánoce", ikona:"🎄", fraze:[
   {cz:"Vánoce", en:"Christmas"},
@@ -129,7 +146,25 @@ const ANGLICTINA = [
   {cz:"Co jsi dostal(a) k Vánocům?", en:"What did you get for Christmas?", s:"Po Vánocích potkáš kamaráda."},
   {cz:"Rozbal ho!", en:"Open it!"},
   {cz:"Pojďme postavit sněhuláka!", en:"Let's build a snowman!", s:"Venku napadl sníh."},
-  {cz:"U nás jíme na Štědrý den kapra.", en:"We eat carp on Christmas Eve.", s:"Kamarád z Anglie se ptá, co jíte o Vánocích."}
+  {cz:"U nás jíme na Štědrý den kapra.", en:"We eat carp on Christmas Eve.", s:"Kamarád z Anglie se ptá, co jíte o Vánocích."},
+  {cz:"Ježíšek", en:"Baby Jesus"},
+  {cz:"Ježíšek nosí dárky.", en:"Baby Jesus brings presents.", s:"Kamarád z Anglie se diví, že u nás nechodí Santa."},
+  {cz:"Zdobíme vánoční stromeček.", en:"We are decorating the Christmas tree."},
+  {cz:"Pod stromečkem je dárek.", en:"There is a present under the tree."},
+  {cz:"Na stromečku je hvězda.", en:"There is a star on the tree."},
+  {cz:"Slyším zvonek!", en:"I can hear the bell!", s:"Na Štědrý den zazvoní zvoneček."},
+  {cz:"Zapal svíčku.", en:"Light the candle."},
+  {cz:"Venku sněží.", en:"It's snowing outside."},
+  {cz:"Postavili jsme velkého sněhuláka.", en:"We built a big snowman."},
+  {cz:"Pojďme se koulovat!", en:"Let's have a snowball fight!"},
+  {cz:"Pečeme cukroví.", en:"We are baking Christmas cookies."},
+  {cz:"Kapr plave ve vaně.", en:"The carp is swimming in the bath."},
+  {cz:"Sobi táhnou saně.", en:"Reindeer pull the sleigh."},
+  {cz:"Co chceš k Vánocům?", en:"What do you want for Christmas?"},
+  {cz:"Chci k Vánocům kolo.", en:"I want a bike for Christmas."},
+  {cz:"Tohle je nejlepší dárek!", en:"This is the best present!"},
+  {cz:"Mám rád(a) Vánoce.", en:"I love Christmas."},
+  {cz:"Na Štědrý den je celá rodina spolu.", en:"On Christmas Eve, the whole family is together."}
  ]}
 ];
 
