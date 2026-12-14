@@ -178,7 +178,7 @@ const SLOVICKA = [
 // Špatná možnost i otázka „Doplň i/y“ nebo „Doplň í/ý“ se doplní automaticky.
 function vyjmenovana(id, pismeno, slova) {
  const druhe = {"y": "i", "i": "y", "ý": "í", "í": "ý"};
- return {id, nazev: "Vyjmenovaná slova po " + pismeno, ikona: pismeno, otazky: slova.map(([w, a, v]) => ({
+ return {id, nazev: "Vyjmenovaná slova po " + pismeno, kratce: "po " + pismeno, skupina: "Vyjmenovaná slova", ikona: pismeno, otazky: slova.map(([w, a, v]) => ({
   q: "Doplň " + (a === "y" || a === "i" ? "i/y" : "í/ý") + ": " + w, a, spatne: [druhe[a]],
   vysv: w.replace("_", a) + " – " + (v || (a === "y" || a === "ý" ? "vyjmenované nebo příbuzné slovo, píšeme y/ý" : "není vyjmenované, píšeme i/í"))
  }))};
@@ -232,7 +232,7 @@ const CESTINA = [
   ["z_ma","i"],["z_tra","í"],["z_vat","í"],["z_sk","i"],
   ["Vyplázl na mě jaz_k.","y"],["Přijď brz_!","y"]
  ]),
- {id:"u-carka-krouzek", nazev:"Ú nebo Ů", ikona:"Ů", otazky:[
+ {id:"u-carka-krouzek", nazev:"Ú nebo Ů", skupina:"Pravopis", ikona:"Ů", otazky:[
   ...[["_kol","ú"],["_terý","ú"],["_směv","ú"],["_čes","ú"],["_sta","ú"],["_hel","ú"],["_roda","ú"],["_spěch","ú"],["_lek","ú"],["_dolí","ú"]]
    .map(([w, a]) => ({q:"Doplň ú/ů: " + w, a, spatne:["ů"], vysv: w.replace("_", a) + " – na začátku slova píšeme ú"})),
   ...[["d_m","ů"],["st_l","ů"],["k_ň","ů"],["v_z","ů"],["s_l","ů"],["r_že","ů"],["m_j","ů"],["dv_r","ů"],["k_že","ů"],["h_l","ů"],["v_ně","ů"],["p_l","ů"],["dom_","ů"],["bez stol_","ů"]]
@@ -244,7 +244,7 @@ const CESTINA = [
   {q:"Doplň ú/ů: Jdeme d_.", a:"ů", spatne:["ú"], vysv:"domů – na konci slova píšeme ů"},
   {q:"Doplň ú/ů: V _terý máme tělocvik.", a:"ú", spatne:["ů"], vysv:"úterý – na začátku slova píšeme ú"}
  ]},
- {id:"samohlasky", nazev:"Samohlásky a souhlásky", ikona:"🔤", otazky:[
+ {id:"samohlasky", nazev:"Samohlásky a souhlásky", skupina:"Hlásky", ikona:"🔤", otazky:[
   ...["a","e","i","o","u","y","á","ů"].map(x => ({q:`Písmeno „${x}“ je…`, a:"samohláska", spatne:["souhláska"], vysv:"Samohlásky jsou a, e, i, o, u, y (i s čárkou nebo kroužkem)."})),
   ...["b","k","m","s","t","v","ř","č","l","j"].map(x => ({q:`Písmeno „${x}“ je…`, a:"souhláska", spatne:["samohláska"], vysv:"Souhlásky jsou všechna písmena kromě a, e, i, o, u, y."})),
   {q:"Které slovo začíná samohláskou?", a:"auto", spatne:["kolo","míč","pes"], vysv:"auto začíná na a – samohlásku"},
@@ -261,7 +261,7 @@ const CESTINA = [
   {q:"Kolik samohlásek je ve slově „banán“?", a:"2", spatne:["1","3","5"], vysv:"b-A-n-Á-n → 2 samohlásky (a, á)"},
   {q:"Kolik souhlásek je ve slově „strom“?", a:"4", spatne:["2","3","5"], vysv:"S-T-R-o-M → 4 souhlásky (s, t, r, m)"}
  ]},
- {id:"dvojhlasky", nazev:"Dvojhlásky ou, au, eu", ikona:"🗣️", otazky:[
+ {id:"dvojhlasky", nazev:"Dvojhlásky ou, au, eu", skupina:"Hlásky", ikona:"🗣️", otazky:[
   {q:"Ve kterém slově je dvojhláska ou?", a:"moucha", spatne:["muška","komár","ovád"], vysv:"m-OU-cha"},
   {q:"Ve kterém slově je dvojhláska ou?", a:"louka", spatne:["lavička","pole","les"], vysv:"l-OU-ka"},
   {q:"Ve kterém slově je dvojhláska ou?", a:"houba", spatne:["hora","bota","hruška"], vysv:"h-OU-ba"},
@@ -284,6 +284,64 @@ const CESTINA = [
   {q:"Kolik dvojhlásek je ve slově „houpačka“?", a:"1", spatne:["0","2"], vysv:"h-OU-pač-ka → jedna dvojhláska ou"}
  ]}
 ];
+
+// SLOVNÍ DRUHY — seznamy slov podle druhu (číslo = pořadí slovního druhu ve škole).
+const DRUHY = [
+ {n:1, nazev:"podstatné jméno", tip:"kdo? co? – osoby, zvířata, věci", slova:["pes","škola","kolo","maminka","strom","Praha","auto","kočka","jablko","radost"]},
+ {n:2, nazev:"přídavné jméno", tip:"jaký? čí? – vlastnosti", slova:["malý","zelený","rychlý","krásný","veselý","dřevěný","velký","sladký","studený","chytrý"]},
+ {n:3, nazev:"zájmeno", tip:"zastupuje jméno: já, ty, můj, ten…", slova:["já","ty","on","my","vy","můj","tvůj","náš","ten","kdo"]},
+ {n:4, nazev:"číslovka", tip:"kolik? kolikátý?", slova:["jeden","dva","pět","deset","sto","první","třetí","dvakrát","osm","dvacet"]},
+ {n:5, nazev:"sloveso", tip:"co dělá? – činnost", slova:["běžet","skákat","spí","čte","kreslit","jíst","zpívá","plave","psát","hraje"]},
+ {n:6, nazev:"příslovce", tip:"jak? kde? kdy?", slova:["rychle","dnes","včera","venku","nahoře","dobře","často","tady","zítra","pomalu"]},
+ {n:7, nazev:"předložka", tip:"stojí před jménem: na, v, do, pod…", slova:["na","v","do","pod","nad","za","bez","k","u","od"]},
+ {n:8, nazev:"spojka", tip:"spojuje slova a věty: a, ale, nebo…", slova:["a","ale","nebo","protože","že","když","aby"]},
+ {n:9, nazev:"částice", tip:"ať, kéž, ano, ne, prý…", slova:["ať","kéž","ano","ne","prý"]},
+ {n:10, nazev:"citoslovce", tip:"zvuky a pocity: haf, bum, hurá…", slova:["haf","bum","hurá","mňau","bác","au","pst","hop"]}
+];
+function nahodneJine(kde, krome, kolik) { return kde.filter(x => x !== krome).sort(() => Math.random() - .5).slice(0, kolik); }
+function urcovani(id, nazev, ikona, max) {
+ const druhy = DRUHY.filter(d => d.n <= max), jmena = druhy.map(d => d.nazev);
+ return {id, nazev, ikona, skupina:"Slovní druhy", otazky: druhy.flatMap(d => d.slova.map(w => ({
+  q: `Jaký slovní druh je slovo „${w}“?`, a: d.nazev, spatne: nahodneJine(jmena, d.nazev, 3), vysv: `${w} – ${d.n}. ${d.nazev} (${d.tip})`
+ })))};
+}
+function najdiDruh() {
+ const ot = [];
+ DRUHY.filter(d => d.n <= 6).forEach(d => {
+  for (let k = 0; k < 3; k++) {
+   const spravne = d.slova[(k * 3) % d.slova.length];
+   const jine = nahodneJine(DRUHY, d, 3).map(x => x.slova[Math.floor(Math.random() * x.slova.length)]);
+   ot.push({q: `Které slovo je ${d.nazev}?`, a: spravne, spatne: jine, vysv: `${spravne} – ${d.n}. ${d.nazev} (${d.tip})`});
+  }
+ });
+ return {id:"sd-najdi", nazev:"Najdi slovní druh", ikona:"🔍", skupina:"Slovní druhy", otazky: ot};
+}
+// Věty: [věta, slovo, číslo slovního druhu]
+const VETY_DRUHY = [
+ ["Malý pes běží rychle.","Malý",2],["Malý pes běží rychle.","pes",1],["Malý pes běží rychle.","běží",5],["Malý pes běží rychle.","rychle",6],
+ ["Já a Tom jdeme do školy.","Já",3],["Já a Tom jdeme do školy.","a",8],["Já a Tom jdeme do školy.","do",7],["Já a Tom jdeme do školy.","jdeme",5],
+ ["Na stole leží tři jablka.","Na",7],["Na stole leží tři jablka.","tři",4],["Na stole leží tři jablka.","jablka",1],
+ ["Hurá, dnes nepršelo!","Hurá",10],["Hurá, dnes nepršelo!","dnes",6],
+ ["Maminka peče, ale táta spí.","ale",8],["Maminka peče, ale táta spí.","peče",5],
+ ["Náš zelený traktor stojí venku.","Náš",3],["Náš zelený traktor stojí venku.","zelený",2],["Náš zelený traktor stojí venku.","venku",6],
+ ["Ať přijdeš včas!","Ať",9],["Pes dělá haf.","haf",10],
+ ["Bez čepice nechoď ven.","Bez",7],["Bez čepice nechoď ven.","čepice",1],
+ ["Druhý den jsme jeli k babičce.","Druhý",4],["Druhý den jsme jeli k babičce.","k",7]
+];
+function druhVeVete() {
+ const jmena = DRUHY.map(d => d.nazev);
+ return {id:"sd-veta", nazev:"Slovní druh ve větě", ikona:"📝", skupina:"Slovní druhy", otazky: VETY_DRUHY.map(([v, w, n]) => {
+  const d = DRUHY[n - 1];
+  return {q: `„${v}“ – jaký slovní druh je „${w}“?`, a: d.nazev, spatne: nahodneJine(jmena, d.nazev, 3), vysv: `${w} – ${d.n}. ${d.nazev} (${d.tip})`};
+ })};
+}
+CESTINA.push(
+ urcovani("sd-ohebne", "Slovní druhy 1–5", "🧩", 5),
+ urcovani("sd-vse", "Všech 10 slovních druhů", "🔟", 10),
+ najdiDruh(),
+ druhVeVete()
+);
+const SKUPINY_IKONY = {"Vyjmenovaná slova": "🔠", "Slovní druhy": "🧩", "Pravopis": "✍️", "Hlásky": "🔤"};
 
 // PŘEDMĚTY A OKRUHY — co předmět, to karta; okruhy se v předmětu zaškrtávají.
 const PREDMETY = [

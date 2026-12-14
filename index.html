@@ -81,6 +81,9 @@ input[type=text]{width:100%;font:inherit;font-size:20px;padding:12px 14px;border
 .okr.zap{border-color:var(--pri2);background:#f3efff}
 .okr .chk{width:28px;height:28px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;color:#fff;flex:none}
 .okr.zap .chk{background:var(--pri);border-color:var(--pri)}
+.okr.cast .chk{background:#b7a6ff;border-color:#b7a6ff}
+.okr.skup .chk{width:36px;height:36px;font-size:20px}.okr .sip{font-size:22px;color:var(--mut);margin-left:4px}
+.okruhy.vnor{margin:-4px 0 6px 22px;padding-left:12px;border-left:3px solid var(--line)}
 .okr .ik{font-size:28px}.okr .t{flex:1;font-weight:700;font-size:17px;line-height:1.25}.okr small{color:var(--mut);font-weight:500}
 .cas{height:10px;border-radius:99px;background:#ffe1cf;overflow:hidden;margin:8px 0 0}.cas i{display:block;height:100%;background:var(--fire);width:100%}
 .cislo{font-weight:800;color:var(--fire);font-size:15px;float:right}
@@ -111,7 +114,7 @@ input[type=text]{width:100%;font:inherit;font-size:20px;padding:12px 14px;border
 <script src="pocitani.js"></script>
 <script>
 // ---------- ukládání ----------
-const VERZE = "14. 12. 2026 (3)";
+const VERZE = "14. 12. 2026 (4)";
 const KLIC = "sikula-v1";
 let S;
 try { S = JSON.parse(localStorage.getItem(KLIC)) || {deti: [], aktivni: null}; } catch (e) { S = {deti: [], aktivni: null}; }
@@ -271,16 +274,28 @@ function obrDomu() {
 }
 
 // ---------- obrazovka: předmět se zaškrtávacími okruhy ----------
+const rozbaleno = {};
 function obrPredmet(pid) {
  const d = dite(), pr = predmet(pid), v = nastaveni(d, pid);
  const vsechny = v.length === pr.okruhy.length;
- const radek = o => `<button class="okr ${v.includes(o.id) ? "zap" : ""}" data-o="${o.id}"><span class="chk">${v.includes(o.id) ? "✓" : ""}</span><span class="ik">${o.ikona || "📘"}</span><span class="t">${esc(o.nazev)}${d.temata[o.id] ? `<br><small>hráno ${d.temata[o.id]}×</small>` : ""}</span></button>`;
+ const radek = (o, kr) => `<button class="okr ${v.includes(o.id) ? "zap" : ""}" data-o="${o.id}"><span class="chk">${v.includes(o.id) ? "✓" : ""}</span><span class="ik">${o.ikona || "📘"}</span><span class="t">${esc(kr && o.kratce ? o.kratce : o.nazev)}${d.temata[o.id] ? `<br><small>hráno ${d.temata[o.id]}×</small>` : ""}</span></button>`;
  const skolni = pr.okruhy.filter(o => o.skola), bezne = pr.okruhy.filter(o => !o.skola);
+ // okruhy se stejnou skupinou se zobrazí jako jedna rozbalovací položka
+ const seskup = seznam => { const html = [], hotove = new Set();
+  seznam.forEach(o => {
+   if (!o.skupina) return html.push(radek(o));
+   if (hotove.has(o.skupina)) return; hotove.add(o.skupina);
+   const cleny = seznam.filter(x => x.skupina === o.skupina), n = cleny.filter(x => v.includes(x.id)).length;
+   const otevrena = rozbaleno[pid + o.skupina];
+   html.push(`<button class="okr skup ${n === cleny.length ? "zap" : n ? "cast" : ""}" data-g="${esc(o.skupina)}"><span class="chk" data-gchk="${esc(o.skupina)}">${n === cleny.length ? "✓" : n ? "–" : ""}</span><span class="ik">${(typeof SKUPINY_IKONY !== "undefined" && SKUPINY_IKONY[o.skupina]) || "📂"}</span><span class="t">${esc(o.skupina)}<br><small>vybráno ${n} z ${cleny.length} · ${otevrena ? "klepni pro sbalení" : "klepni pro výběr"}</small></span><span class="sip">${otevrena ? "▾" : "▸"}</span></button>`
+    + (otevrena ? `<div class="okruhy vnor">${cleny.map(x => radek(x, true)).join("")}</div>` : ""));
+  });
+  return html.join(""); };
  app.innerHTML = `<div class="wrap" style="padding-top:calc(14px + env(safe-area-inset-top))">
   <button class="zpet" id="zp">← Zpět</button>
   <h1>${pr.ikona} ${pr.nazev}</h1><p class="mut">Zaškrtni, co ti má padat. Když vybereš víc okruhů, otázky se zamíchají.</p>
   <button class="zpet" id="vse">${vsechny ? "☐ Zrušit výběr" : "☑ Vybrat všechno dohromady"}</button>
-  <div class="okruhy">${bezne.map(radek).join("")}</div>
+  <div class="okruhy">${seskup(bezne)}</div>
   ${skolni.length ? `<h2>📚 Slovíčka ze školy</h2><div class="okruhy">${skolni.map(radek).join("")}</div>` : ""}
   ${pr.rozsah ? `<h2>Do kolika počítáme?</h2><div class="avatary">${ROZSAHY.map(r => `<button data-r="${r}" class="${d.rozsah === r ? "vyb" : ""}" style="width:auto;padding:0 14px;font-size:19px;font-weight:800">${fmt(r)}</button>`).join("")}</div>` : ""}
   ${pid === "mat" ? `<h2>✏️ Jak zobrazit příklady?</h2>
@@ -298,6 +313,15 @@ function obrPredmet(pid) {
  const znovu = () => { const y = scrollY; obrPredmet(pid); scrollTo(0, y); };
  $("#zp").onclick = obrDomu;
  $("#vse").onclick = () => { d.vyber[pid] = vsechny ? [pr.okruhy[0].id] : pr.okruhy.map(o => o.id); uloz(); znovu(); };
+ app.querySelectorAll("[data-g]").forEach(b => b.onclick = e => {
+  const g = b.dataset.g, cleny = pr.okruhy.filter(o => o.skupina === g).map(o => o.id);
+  if (e.target.closest("[data-gchk]")) { // zaškrtávátko skupiny = vybrat/zrušit všechny v ní
+   const vse = cleny.every(id => d.vyber[pid].includes(id));
+   let w = vse ? d.vyber[pid].filter(id => !cleny.includes(id)) : [...new Set([...d.vyber[pid], ...cleny])];
+   if (!w.length) w = [cleny[0]];
+   d.vyber[pid] = w; uloz();
+  } else rozbaleno[pid + g] = !rozbaleno[pid + g];
+  znovu(); });
  app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { const id = b.dataset.o; let w = d.vyber[pid];
   if (w.includes(id)) { if (w.length > 1) w = w.filter(x => x !== id); } else w = [...w, id];
   d.vyber[pid] = w; uloz(); znovu(); });
