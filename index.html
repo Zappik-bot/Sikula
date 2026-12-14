@@ -104,17 +104,22 @@ input[type=text]{width:100%;font:inherit;font-size:20px;padding:12px 14px;border
 .zpet{font-size:16px;color:var(--pri);font-weight:800;padding:8px 0}
 .konfeta{position:fixed;top:-20px;width:10px;height:16px;border-radius:3px;z-index:50;animation:pad 2.6s linear forwards;pointer-events:none}
 @keyframes pad{to{transform:translateY(110vh) rotate(720deg)}}
+.pribeh{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 18px;font-size:20px;line-height:1.6;margin:12px 0}.pribeh p{margin:0 0 12px}.pribeh p:last-child{margin:0}
+.denstitek{background:#e6f6ff;color:#0b5c8a;border-radius:12px;padding:8px 12px;font-size:15px;font-weight:700;margin:8px 0}
+.cist{display:inline-flex;align-items:center;gap:8px;background:var(--pri2);color:#fff;font-weight:800;border-radius:14px;padding:10px 16px;border-bottom:4px solid var(--pri)}
+.ukazpr{font-size:15px;font-weight:800;color:var(--pri);background:#efe9ff;border-radius:12px;padding:6px 12px;margin:6px 0}
 .maskot{font-size:54px;float:right;margin:-6px 0 0 8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<script src="cteni.js"></script>
 <script src="data.js"></script>
 <script src="pocitani.js"></script>
 <script>
 // ---------- ukládání ----------
-const VERZE = "14. 12. 2026 (4)";
+const VERZE = "14. 12. 2026 (5)";
 const KLIC = "sikula-v1";
 let S;
 try { S = JSON.parse(localStorage.getItem(KLIC)) || {deti: [], aktivni: null}; } catch (e) { S = {deti: [], aktivni: null}; }
@@ -140,11 +145,11 @@ let stopky = null;
 const stopCas = () => { if (casovac) { clearInterval(casovac); casovac = null; } if (stopky) { clearInterval(stopky); stopky = null; } };
 const TREST = 5; // sekund navíc za každou chybu
 const mmss = t => Math.floor(t / 60) + ":" + String(Math.round(t % 60)).padStart(2, "0");
-function klicNast(d, pid) { const v = [...nastaveni(d, pid)].sort(); return pid + "|" + v.join(",") + (predmet(pid).rozsah ? "|" + d.rozsah : "") + "#" + pocet(d); }
+function klicNast(d, pid, oid) { if (oid && predmet(pid).pribehy) return pid + "|" + oid + "#" + okruh(pid, oid).otazky.length; const v = [...nastaveni(d, pid)].sort(); return pid + "|" + v.join(",") + (predmet(pid).rozsah ? "|" + d.rozsah : "") + "#" + pocet(d); }
 function popisNast(k) {
  const [zaklad, n] = k.split("#"); const [pid, ok, r] = zaklad.split("|"); const pr = predmet(pid); if (!pr) return k;
  const ids = ok.split(","), jm = pr.okruhy.filter(o => ids.includes(o.id)).map(o => o.nazev);
- return pr.ikona + " " + (jm.length === pr.okruhy.length ? "Všechno dohromady" : jm.join(" + ")) + (r ? " · do " + fmt(+r) : "") + (n ? " · " + n + " příkladů" : "");
+ return pr.ikona + " " + (jm.length === pr.okruhy.length ? "Všechno dohromady" : jm.join(" + ")) + (r ? " · do " + fmt(+r) : "") + (n ? " · " + n + (pid === "mat" ? " příkladů" : " otázek") : "");
 }
 const rekord = (d, k) => { const h = (d.vysledky || {})[k] || []; return h.length ? Math.min(...h.map(x => x.t)) : null; }; // hvězd za den
 
@@ -187,6 +192,27 @@ function rekni(text) {
   speechSynthesis.speak(u);
  } catch (e) {}
 }
+
+// Český hlas pro čtení příběhů. Dlouhý text čteme po větách, jinak ho některé telefony utnou.
+function ceskyHlas() {
+ if (!hlasy.length) nactiHlasy();
+ const cs = hlasy.filter(v => /^cs[-_]/i.test(v.lang));
+ return cs.find(v => /natural/i.test(v.name)) || cs.find(v => /google/i.test(v.name)) || cs[0] || null;
+}
+function prectiCesky(text, konec) {
+ if (!umiMluvit) return;
+ try {
+  speechSynthesis.cancel();
+  const v = ceskyHlas(), vety = text.match(/[^.!?…]+[.!?…]+[“"]?\s*|[^.!?…]+$/g) || [text];
+  vety.forEach((t, i) => {
+   const u = new SpeechSynthesisUtterance(t.trim());
+   u.lang = v ? v.lang.replace("_", "-") : "cs-CZ"; if (v) u.voice = v; u.rate = .9;
+   if (i === vety.length - 1 && konec) u.onend = konec;
+   speechSynthesis.speak(u);
+  });
+ } catch (e) {}
+}
+const ticho = () => { try { if (umiMluvit) speechSynthesis.cancel(); } catch (e) {} };
 
 function konfety() {
  const barvy = ["#ffb703", "#7c5cff", "#1f9d55", "#ff6b2c", "#3ab0ff", "#ff4d8d"];
@@ -240,7 +266,7 @@ function nastaveni(d, pid) {
  d.vyber = d.vyber || {};
  const pr = predmet(pid);
  let v = (d.vyber[pid] || []).filter(id => pr.okruhy.some(o => o.id === id));
- if (!v.length) v = pid === "mat" ? ["scitani", "odcitani"] : [pr.okruhy[0].id];
+ if (!v.length) v = pid === "mat" ? ["scitani", "odcitani"] : pr.pribehy ? pr.okruhy.map(o => o.id) : [pr.okruhy[0].id];
  d.vyber[pid] = v;
  d.rozsah = d.rozsah || 20;
  return v;
@@ -258,7 +284,7 @@ function obrDomu() {
   <div class="wrap">
    ${d.chyby.length ? `<button class="karta siroka" id="opak" style="border-color:#ffd2b8;margin-top:6px"><span class="ik">🔁</span><span><b>Oprav svoje chyby</b><br><small>${d.chyby.length} ${d.chyby.length === 1 ? "věc" : d.chyby.length < 5 ? "věci" : "věcí"} k zopakování</small></span></button>` : ""}
    <h2>📚 Předměty</h2>
-   <div class="grid">${PREDMETY.map(p => { const v = nastaveni(d, p.id); return `<button class="karta" data-p="${p.id}"><span class="ik">${p.ikona}</span><b>${p.nazev}</b><small>${p.okruhy.length} ${p.okruhy.length === 1 ? "okruh" : p.okruhy.length < 5 ? "okruhy" : "okruhů"} · vybráno ${v.length}</small></button>`; }).join("")}</div>
+   <div class="grid">${PREDMETY.map(p => { const v = nastaveni(d, p.id); return `<button class="karta" data-p="${p.id}"><span class="ik">${p.ikona}</span><b>${p.nazev}</b><small>${p.okruhy.length} ${p.pribehy ? (p.okruhy.length === 1 ? "příběh" : p.okruhy.length < 5 ? "příběhy" : "příběhů") : (p.okruhy.length === 1 ? "okruh" : p.okruhy.length < 5 ? "okruhy" : "okruhů")} · vybráno ${v.length}</small></button>`; }).join("")}</div>
    ${Object.keys(d.vysledky || {}).length ? `<button class="karta siroka" id="pokroky" style="margin-top:12px"><span class="ik">📈</span><span><b>Moje pokroky</b><br><small>Časy a rekordy, jestli se zlepšuješ</small></span></button>` : ""}
    <h2>🏆 Moje sbírka</h2>
    <button class="karta siroka" id="sbirka"><span class="ik">${odemceno ? SBIRKA[Math.min(odemceno, SBIRKA.length) - 1] : "🥚"}</span><span><b>${Math.min(odemceno, SBIRKA.length)} z ${SBIRKA.length} zvířátek · ${d.odznaky.length} odznaků</b><br><small>${odemceno >= SBIRKA.length ? "Máš všechna! 🎉" : `Další zvířátko za ${20 - d.hvezdy % 20} ⭐`}</small></span></button>
@@ -293,23 +319,23 @@ function obrPredmet(pid) {
   return html.join(""); };
  app.innerHTML = `<div class="wrap" style="padding-top:calc(14px + env(safe-area-inset-top))">
   <button class="zpet" id="zp">← Zpět</button>
-  <h1>${pr.ikona} ${pr.nazev}</h1><p class="mut">Zaškrtni, co ti má padat. Když vybereš víc okruhů, otázky se zamíchají.</p>
+  <h1>${pr.ikona} ${pr.nazev}</h1><p class="mut">${pr.pribehy ? "Zaškrtni příběhy, které chceš číst. Pokaždé dostaneš jeden z nich – nejdřív ten, který jsi četl(a) nejméně. Pak odpovídáš na otázky." : "Zaškrtni, co ti má padat. Když vybereš víc okruhů, otázky se zamíchají."}</p>
   <button class="zpet" id="vse">${vsechny ? "☐ Zrušit výběr" : "☑ Vybrat všechno dohromady"}</button>
   <div class="okruhy">${seskup(bezne)}</div>
   ${skolni.length ? `<h2>📚 Slovíčka ze školy</h2><div class="okruhy">${skolni.map(radek).join("")}</div>` : ""}
   ${pr.rozsah ? `<h2>Do kolika počítáme?</h2><div class="avatary">${ROZSAHY.map(r => `<button data-r="${r}" class="${d.rozsah === r ? "vyb" : ""}" style="width:auto;padding:0 14px;font-size:19px;font-weight:800">${fmt(r)}</button>`).join("")}</div>` : ""}
   ${pid === "mat" ? `<h2>✏️ Jak zobrazit příklady?</h2>
   <button class="okr ${d.podSebou ? "zap" : ""}" id="podsebou"><span class="chk">${d.podSebou ? "✓" : ""}</span><span class="t">Počítat pod sebou<br><small>Čísla pod sebou jako v sešitě (sčítání, odčítání, násobení). Dělení zůstane v řádku.</small></span></button>` : ""}
-  <h2>🔢 Kolik otázek?</h2>
-  <div class="avatary">${POCTY.map(n => `<button data-n="${n}" class="${pocet(d) === n ? "vyb" : ""}" style="width:auto;padding:0 16px;font-size:19px;font-weight:800">${n}</button>`).join("")}</div>
+  ${pr.pribehy ? "" : `<h2>🔢 Kolik otázek?</h2>
+  <div class="avatary">${POCTY.map(n => `<button data-n="${n}" class="${pocet(d) === n ? "vyb" : ""}" style="width:auto;padding:0 16px;font-size:19px;font-weight:800">${n}</button>`).join("")}</div>`}
   <h2>🏁 Závod s časem</h2>
-  <button class="okr ${d.zavod ? "zap" : ""}" id="zavod"><span class="chk">${d.zavod ? "✓" : ""}</span><span class="t">Ukazovat stopky a rekord<br><small>${(() => { const r = rekord(d, klicNast(d, pid)); return r !== null ? "Tvůj rekord v tomhle nastavení: " + mmss(r) : "V tomhle nastavení ještě nemáš čas."; })()} Čas se měří vždycky, i když stopky nevidíš.</small></span></button>
+  <button class="okr ${d.zavod ? "zap" : ""}" id="zavod"><span class="chk">${d.zavod ? "✓" : ""}</span><span class="t">Ukazovat stopky a rekord<br><small>${pr.pribehy ? "Každý příběh má svůj vlastní rekord." : (() => { const r = rekord(d, klicNast(d, pid)); return r !== null ? "Tvůj rekord v tomhle nastavení: " + mmss(r) : "V tomhle nastavení ještě nemáš čas."; })()} Čas se měří vždycky, i když stopky nevidíš.</small></span></button>
   <h2>⏱️ Časovač na otázku</h2>
   <div class="avatary">${CASY.map(c => `<button data-c="${c}" class="${(d.cas || 0) === c ? "vyb" : ""}" style="width:auto;padding:0 14px;font-size:17px;font-weight:700">${c ? c + " s" : "Vypnuto"}</button>`).join("")}</div>
   <p class="mut" style="margin-top:0">${d.cas ? `Na každou otázku máš ${d.cas} sekund, jako při testu.` : "Zapni, když chceš trénovat jako na test."}</p>
   <div class="misto" style="height:90px"></div>
  </div>
- <div class="spodek"><div class="in"><button class="tlac" id="start">Začít (${pocet(d)} otázek)</button></div></div>`;
+ <div class="spodek"><div class="in"><button class="tlac" id="start">${pr.pribehy ? "📖 Číst příběh" : `Začít (${pocet(d)} otázek)`}</button></div></div>`;
  const znovu = () => { const y = scrollY; obrPredmet(pid); scrollTo(0, y); };
  $("#zp").onclick = obrDomu;
  $("#vse").onclick = () => { d.vyber[pid] = vsechny ? [pr.okruhy[0].id] : pr.okruhy.map(o => o.id); uloz(); znovu(); };
@@ -353,11 +379,16 @@ function otazkaKviz(pid, oid, i) {
  const o = okruh(pid, oid), x = o.otazky[i];
  return {ref: {druh: "kviz", pid, oid, i}, typ: "kviz", nadpis: o.nazev, zadani: x.q, a: x.a, opts: mix([x.a, ...x.spatne]), vysv: x.vysv || ""};
 }
+function otazkaPribeh(pid, oid, i) {
+ const o = okruh(pid, oid), x = o.otazky[i];
+ return {ref: {druh: "pribeh", pid, oid, i}, typ: "kviz", nadpis: o.nazev, zadani: x.q, a: x.a, opts: mix([x.a, ...x.spatne]), vysv: "", pribeh: oid};
+}
 function matZP(p) { return {ref: {druh: "mat", p}, typ: "mat", sl: p.sl, nadpis: "Spočítej", zadani: p.q, a: p.a, opts: mix(p.opts), vysv: p.vysv}; }
 const uroven = max => max <= 20 ? 1 : max <= 100 ? 2 : 3;
 function zRef(ref) {
  if (ref.druh === "en") return okruh(ref.pid, ref.oid) ? otazkaEn(ref.pid, ref.oid, ref.i) : null;
  if (ref.druh === "kviz") return okruh(ref.pid, ref.oid) ? otazkaKviz(ref.pid, ref.oid, ref.i) : null;
+ if (ref.druh === "pribeh") return okruh(ref.pid, ref.oid) && okruh(ref.pid, ref.oid).otazky[ref.i] ? otazkaPribeh(ref.pid, ref.oid, ref.i) : null;
  return matZP(ref.p);
 }
 
@@ -365,6 +396,16 @@ function zRef(ref) {
 let L;
 function spustLekci(nast) {
  const d = dite(); let fronta = [];
+ if (nast.druh === "predmet" && predmet(nast.pid).pribehy) {
+  // jeden příběh: z vybraných ten, který dítě četlo nejméně (při shodě náhodně)
+  const vybrane = mix(nastaveni(d, nast.pid).map(id => okruh(nast.pid, id)));
+  const o = vybrane.reduce((a, b) => (d.temata[b.id] || 0) < (d.temata[a.id] || 0) ? b : a);
+  fronta = mix(o.otazky.map((_, i) => otazkaPribeh(nast.pid, o.id, i)));
+  fronta.forEach(q => q.okruh = o.id);
+  nast.oid = o.id;
+  L = {nast, cas: 0, puvodni: [...fronta], fronta, celkem: fronta.length, hotovo: 0, spravne: 0, chyb: 0, opraveno: 0, uzChybne: new Set()};
+  return obrCteni(o, nast.pid);
+ }
  if (nast.druh === "predmet") {
   const pr = predmet(nast.pid), vybrane = nastaveni(d, nast.pid).map(id => okruh(nast.pid, id));
   // balíčky nevyužitých otázek pro každý okruh, ať se neopakují
@@ -400,14 +441,15 @@ function dalsiOtazka() {
   : q.zadani ? `<div class="zadani">${q.repro ? `<button class="repro" id="rep">🔊</button>` : ""}${esc(q.zadani)}</div>` : ""}
   ${q.typ === "sloz" ? `<div class="odpoved" id="odp"></div><div class="dlazdice">${q.dlazdice.map((w, i) => `<button class="dl" data-i="${i}">${esc(w)}</button>`).join("")}</div>`
    : `<div class="moznosti ${q.opts.every(o => o.length <= 2) ? "pismena" : ""}">${q.opts.map((o, i) => `<button class="mozn" data-i="${i}">${esc(o)}</button>`).join("")}</div>`}
+  ${q.pribeh ? `<button class="ukazpr" style="margin-top:16px" id="ukazpr">📖 Ukázat příběh</button><div class="pribeh hidden" id="prtext">${okruh(q.ref.pid, q.pribeh).text.map(t => `<p>${esc(t)}</p>`).join("")}</div>` : ""}
   <div class="misto"></div>
  </div>
  <div class="spodek" id="sp"><div class="in"><div id="zpr"></div><button class="tlac" id="kontrola" disabled>Zkontrolovat</button></div></div>`;
- $("#x").onclick = () => { stopCas(); obrDomu(); };
+ $("#x").onclick = () => { stopCas(); ticho(); obrDomu(); };
  stopCas();
  L.tq = Date.now();
  if (L.nast.druh === "predmet" && dite().zavod) {
-  const k = klicNast(dite(), L.nast.pid), rek = rekord(dite(), k);
+  const k = klicNast(dite(), L.nast.pid, L.nast.oid), rek = rekord(dite(), k);
   const st = document.createElement("div"); st.className = "zavod";
   st.innerHTML = `🏁 <b id="sto">${mmss(L.cas / 1000 + TREST * L.chyb)}</b>${rek !== null ? `<span>Rekord ${mmss(rek)}</span>` : "<span>První závod!</span>"}`;
   app.querySelector(".wrap").prepend(st);
@@ -424,6 +466,7 @@ function dalsiOtazka() {
   }, 100);
  }
  L.vyprselo = false;
+ const up = $("#ukazpr"); if (up) up.onclick = () => { const t = $("#prtext"); t.classList.toggle("hidden"); up.textContent = t.classList.contains("hidden") ? "📖 Ukázat příběh" : "📖 Schovat příběh"; };
  const rep = $("#rep"); if (rep) { rep.onclick = () => rekni(q.mluv); setTimeout(() => rekni(q.mluv), 300); }
  if (q.typ === "sloz") {
   const odp = $("#odp");
@@ -483,6 +526,31 @@ function zkontroluj() {
  uloz();
 }
 
+// ---------- obrazovka: čtení příběhu (před otázkami) ----------
+function obrCteni(o, pid) {
+ stopCas();
+ let cte = false;
+ app.innerHTML = `<div class="lhead"><button class="zavrit" id="x">✕</button><div class="lprog"><i style="width:0%"></i></div></div>
+ <div class="wrap" style="padding-top:4px">
+  <div class="typ">📖 Přečti si příběh</div>
+  <h1 style="font-size:26px;margin-top:6px">${o.ikona || "📖"} ${esc(o.nazev)}</h1>
+  ${o.den ? `<div class="denstitek">🌍 ${esc(o.den)}</div>` : ""}
+  ${umiMluvit ? `<button class="cist" id="cist">🔊 Přečti mi to</button>` : ""}
+  <div class="pribeh">${o.text.map(t => `<p>${esc(t)}</p>`).join("")}</div>
+  <p class="mut">Až budeš mít přečteno, čeká tě ${o.otazky.length} otázek. Příběh si pak můžeš kdykoliv znovu otevřít.</p>
+  <div class="misto"></div>
+ </div>
+ <div class="spodek"><div class="in"><button class="tlac" id="otazky">Mám přečteno, jdu na otázky</button></div></div>`;
+ $("#x").onclick = () => { ticho(); obrDomu(); };
+ const c = $("#cist");
+ if (c) c.onclick = () => {
+  if (cte) { ticho(); cte = false; c.textContent = "🔊 Přečti mi to"; return; }
+  cte = true; c.textContent = "⏹️ Zastavit čtení";
+  prectiCesky(o.nazev + ". " + o.text.join(" "), () => { cte = false; if (c.isConnected) c.textContent = "🔊 Přečti mi to"; });
+ };
+ $("#otazky").onclick = () => { ticho(); scrollTo(0, 0); dalsiOtazka(); };
+}
+
 function konecLekce() {
  const d = dite();
  const perfekt = L.chyb === 0;
@@ -496,7 +564,7 @@ function konecLekce() {
  if (L.nast.pid === "mat") d.pocitani++;
  let casHtml = "";
  if (L.nast.druh === "predmet") {
-  const k = klicNast(d, L.nast.pid); d.vysledky = d.vysledky || {};
+  const k = klicNast(d, L.nast.pid, L.nast.oid); d.vysledky = d.vysledky || {};
   const h = d.vysledky[k] = d.vysledky[k] || [];
   const t = Math.round(L.cas / 1000) + TREST * L.chyb;
   const rek = h.length ? Math.min(...h.map(x => x.t)) : null, minule = h.length ? h[h.length - 1].t : null;

@@ -341,7 +341,7 @@ CESTINA.push(
  najdiDruh(),
  druhVeVete()
 );
-const SKUPINY_IKONY = {"Vyjmenovaná slova": "🔠", "Slovní druhy": "🧩", "Pravopis": "✍️", "Hlásky": "🔤"};
+const SKUPINY_IKONY = {"Vyjmenovaná slova": "🔠", "Slovní druhy": "🧩", "Pravopis": "✍️", "Hlásky": "🔤", "Vánoce": "🎄", "Superhrdinové": "🦸", "Mezinárodní dny": "🌍"};
 
 // PŘEDMĚTY A OKRUHY — co předmět, to karta; okruhy se v předmětu zaškrtávají.
 const PREDMETY = [
@@ -356,7 +356,8 @@ const PREDMETY = [
   {id:"deleni", nazev:"Dělení", ikona:"➗", typ:"op", op:":"},
   {id:"slovni", nazev:"Slovní úlohy ze života", ikona:"📖", typ:"slovni"}
  ]},
- {id:"cj", nazev:"Čeština", ikona:"✏️", okruhy:CESTINA.map(t => ({...t, typ:"kviz"}))}
+ {id:"cj", nazev:"Čeština", ikona:"✏️", okruhy:CESTINA.map(t => ({...t, typ:"kviz"}))},
+ {id:"cteni", nazev:"Čtení s porozuměním", ikona:"📖", pribehy:true, okruhy:(typeof CTENI !== "undefined" ? CTENI : []).map(t => ({...t, typ:"pribeh"}))}
 ];
 
 // Zvířátka do sbírky — jedno se odemkne za každých 20 hvězd.

@@ -6,6 +6,7 @@ Instalace na Androidu: Chrome → ⋮ → Přidat na plochu. Komunikace s majite
 ## Soubory
 - `index.html` – celá aplikace (obrazovky, lekce, odměny, časovač, rekordy). Konstanta `VERZE` – zvýšit při každé změně, zobrazuje se dole na hlavní obrazovce.
 - `data.js` – obsah: `ANGLICTINA` (témata s frázemi `{cz, en, s?}`), `SLOVICKA` (slovíčka ze školy), `CESTINA` (kvízové okruhy `{q, a, spatne[], vysv?}`), `DRUHY` (slovní druhy), `PREDMETY` (předměty → okruhy), `SKUPINY_IKONY`.
+- `cteni.js` – `CTENI`: příběhy pro předmět Čtení s porozuměním `{id, skupina, nazev, ikona, den?, text[], otazky[{q, a, spatne[]}]}`. `skupina` = okruh (Vánoce, Superhrdinové, Mezinárodní dny), `den` = štítek mezinárodního dne.
 - `pocitani.js` – generátory příkladů: `prikladTrenink(max, ops)` (rozsah 10–10 000, + − × :) a `prikladPocitani(uroven)` (slovní úlohy ze života).
 - `sw.js` – offline cache (network-first).
 - `podklady/` – rozpracované texty, které ještě nejsou v aplikaci.
@@ -23,5 +24,7 @@ Instalace na Androidu: Chrome → ⋮ → Přidat na plochu. Komunikace s majite
 - Před nahráním otestovat (lokální server + Playwright), pak commit a push na `main`.
 - Do repozitáře nepatří osobní údaje (je veřejný).
 
-## Rozpracováno
-- Nový předmět **Cyril** → okruh **Čtení s porozuměním**: 7 příběhů (seznam v `podklady/cyril-pribehy.md`), čekají na kontrolu. V aplikaci bude potřeba nový typ okruhu: text příběhu nahoře + otázky A/B/C, ideálně tlačítko „Přečti mi to“ (český hlas). V příbězích jen Ježíšek, ne Santa.
+## Čtení s porozuměním
+- Předmět `cteni` (v `PREDMETY` s `pribehy:true`). Lekce = jeden příběh z vybraných (nejméně čtený): nejdřív obrazovka s textem a tlačítkem „Přečti mi to“ (český hlas, čte po větách), pak otázky; u každé otázky jde příběh znovu rozbalit. Rekord se měří pro každý příběh zvlášť.
+- Příběhy o různých dětech (Cyril, Anička, Ema, Tomáš…), ne „pro Cyrila“. V příbězích jen Ježíšek, ne Santa.
+- Nápad do budoucna: příběhy k mezinárodním dnům (okruh Mezinárodní dny, pole `den`), aby se děti i rodiče něco dozvěděli.
