@@ -150,7 +150,58 @@ const CESTINA = [
   ["brz_","y"],["jaz_k","y"],["naz_vat","ý"],["Ruz_ně","y"],
   ["z_ma","i"],["z_tra","í"],["z_vat","í"],["z_sk","i"],
   ["Vyplázl na mě jaz_k.","y"],["Přijď brz_!","y"]
- ])
+ ]),
+ {id:"u-carka-krouzek", nazev:"Ú nebo Ů", ikona:"Ů", otazky:[
+  ...[["_kol","ú"],["_terý","ú"],["_směv","ú"],["_čes","ú"],["_sta","ú"],["_hel","ú"],["_roda","ú"],["_spěch","ú"],["_lek","ú"],["_dolí","ú"]]
+   .map(([w, a]) => ({q:"Doplň ú/ů: " + w, a, spatne:["ů"], vysv: w.replace("_", a) + " – na začátku slova píšeme ú"})),
+  ...[["d_m","ů"],["st_l","ů"],["k_ň","ů"],["v_z","ů"],["s_l","ů"],["r_že","ů"],["m_j","ů"],["dv_r","ů"],["k_že","ů"],["h_l","ů"],["v_ně","ů"],["p_l","ů"],["dom_","ů"],["bez stol_","ů"]]
+   .map(([w, a]) => ({q:"Doplň ú/ů: " + w, a, spatne:["ú"], vysv: w.replace("_", a) + " – uprostřed a na konci slova píšeme ů"})),
+  {q:"Doplň ú/ů: ne_spěch", a:"ú", spatne:["ů"], vysv:"neúspěch – po předponě ne- zůstává ú (úspěch)"},
+  {q:"Doplň ú/ů: troj_helník", a:"ú", spatne:["ů"], vysv:"trojúhelník – slovo úhel, proto ú"},
+  {q:"Doplň ú/ů: t_ra", a:"ú", spatne:["ů"], vysv:"túra – slovo z cizího jazyka, výjimka s ú"},
+  {q:"Doplň ú/ů: sk_tr", a:"ú", spatne:["ů"], vysv:"skútr – slovo z cizího jazyka, výjimka s ú"},
+  {q:"Doplň ú/ů: Jdeme d_.", a:"ů", spatne:["ú"], vysv:"domů – na konci slova píšeme ů"},
+  {q:"Doplň ú/ů: V _terý máme tělocvik.", a:"ú", spatne:["ů"], vysv:"úterý – na začátku slova píšeme ú"}
+ ]},
+ {id:"samohlasky", nazev:"Samohlásky a souhlásky", ikona:"🔤", otazky:[
+  ...["a","e","i","o","u","y","á","ů"].map(x => ({q:`Písmeno „${x}“ je…`, a:"samohláska", spatne:["souhláska"], vysv:"Samohlásky jsou a, e, i, o, u, y (i s čárkou nebo kroužkem)."})),
+  ...["b","k","m","s","t","v","ř","č","l","j"].map(x => ({q:`Písmeno „${x}“ je…`, a:"souhláska", spatne:["samohláska"], vysv:"Souhlásky jsou všechna písmena kromě a, e, i, o, u, y."})),
+  {q:"Které slovo začíná samohláskou?", a:"auto", spatne:["kolo","míč","pes"], vysv:"auto začíná na a – samohlásku"},
+  {q:"Které slovo začíná samohláskou?", a:"okno", spatne:["dům","strom","lampa"], vysv:"okno začíná na o – samohlásku"},
+  {q:"Které slovo začíná samohláskou?", a:"ucho", spatne:["nos","hlava","ruka"], vysv:"ucho začíná na u – samohlásku"},
+  {q:"Které slovo začíná samohláskou?", a:"eskalátor", spatne:["výtah","schody","dveře"], vysv:"eskalátor začíná na e – samohlásku"},
+  {q:"Které slovo začíná souhláskou?", a:"medvěd", spatne:["opice","ovce","indián"], vysv:"medvěd začíná na m – souhlásku"},
+  {q:"Které slovo začíná souhláskou?", a:"tužka", spatne:["auto","ořech","Ema"], vysv:"tužka začíná na t – souhlásku"},
+  {q:"Které slovo končí samohláskou?", a:"máma", spatne:["pes","dům","strom"], vysv:"máma končí na a – samohlásku"},
+  {q:"Které slovo končí samohláskou?", a:"kolo", spatne:["míč","vlak","sníh"], vysv:"kolo končí na o – samohlásku"},
+  {q:"Které slovo končí souhláskou?", a:"stůl", spatne:["židle","okno","kočka"], vysv:"stůl končí na l – souhlásku"},
+  {q:"Které slovo má jen jednu samohlásku?", a:"pes", spatne:["kočka","auto","máma"], vysv:"pes – jediná samohláska je e"},
+  {q:"Kolik samohlásek je ve slově „kolo“?", a:"2", spatne:["1","3","4"], vysv:"k-O-l-O → 2 samohlásky (o, o)"},
+  {q:"Kolik samohlásek je ve slově „banán“?", a:"2", spatne:["1","3","5"], vysv:"b-A-n-Á-n → 2 samohlásky (a, á)"},
+  {q:"Kolik souhlásek je ve slově „strom“?", a:"4", spatne:["2","3","5"], vysv:"S-T-R-o-M → 4 souhlásky (s, t, r, m)"}
+ ]},
+ {id:"dvojhlasky", nazev:"Dvojhlásky ou, au, eu", ikona:"🗣️", otazky:[
+  {q:"Ve kterém slově je dvojhláska ou?", a:"moucha", spatne:["muška","komár","ovád"], vysv:"m-OU-cha"},
+  {q:"Ve kterém slově je dvojhláska ou?", a:"louka", spatne:["lavička","pole","les"], vysv:"l-OU-ka"},
+  {q:"Ve kterém slově je dvojhláska ou?", a:"houba", spatne:["hora","bota","hruška"], vysv:"h-OU-ba"},
+  {q:"Ve kterém slově je dvojhláska ou?", a:"mouka", spatne:["mák","cukr","sůl"], vysv:"m-OU-ka"},
+  {q:"Ve kterém slově je dvojhláska ou?", a:"brouk", spatne:["brok","buk","kobra"], vysv:"br-OU-k"},
+  {q:"Ve kterém slově je dvojhláska ou?", a:"soused", spatne:["sova","sud","sedlo"], vysv:"s-OU-sed"},
+  {q:"Ve kterém slově je dvojhláska au?", a:"auto", spatne:["ucho","kolo","atlas"], vysv:"AU-to"},
+  {q:"Ve kterém slově je dvojhláska au?", a:"autobus", spatne:["trolejbus","tramvaj","vlak"], vysv:"AU-to-bus"},
+  {q:"Ve kterém slově je dvojhláska au?", a:"sauna", spatne:["vana","sprcha","bazén"], vysv:"s-AU-na"},
+  {q:"Ve kterém slově je dvojhláska au?", a:"astronaut", spatne:["raketa","planeta","měsíc"], vysv:"a-stro-n-AU-t"},
+  {q:"Ve kterém slově je dvojhláska eu?", a:"euro", spatne:["koruna","peníze","mince"], vysv:"EU-ro"},
+  {q:"Ve kterém slově je dvojhláska eu?", a:"eukalyptus", spatne:["kaktus","palma","dub"], vysv:"EU-ka-lyp-tus"},
+  {q:"Ve kterém slově je dvojhláska eu?", a:"pneumatika", spatne:["volant","motor","kolo"], vysv:"pn-EU-ma-ti-ka"},
+  {q:"Jaká dvojhláska je ve slově „moucha“?", a:"ou", spatne:["au","eu"], vysv:"m-OU-cha"},
+  {q:"Jaká dvojhláska je ve slově „auto“?", a:"au", spatne:["ou","eu"], vysv:"AU-to"},
+  {q:"Jaká dvojhláska je ve slově „euro“?", a:"eu", spatne:["ou","au"], vysv:"EU-ro"},
+  {q:"Jaká dvojhláska je ve slově „kloub“?", a:"ou", spatne:["au","eu"], vysv:"kl-OU-b"},
+  {q:"Jaká dvojhláska je ve slově „sauna“?", a:"au", spatne:["ou","eu"], vysv:"s-AU-na"},
+  {q:"Jaká dvojhláska je ve slově „pouť“?", a:"ou", spatne:["au","eu"], vysv:"p-OU-ť"},
+  {q:"Kolik dvojhlásek je ve slově „houpačka“?", a:"1", spatne:["0","2"], vysv:"h-OU-pač-ka → jedna dvojhláska ou"}
+ ]}
 ];
 
 // PŘEDMĚTY A OKRUHY — co předmět, to karta; okruhy se v předmětu zaškrtávají.
