@@ -56,6 +56,7 @@ input[type=text]{width:100%;font:inherit;font-size:20px;padding:12px 14px;border
 .scena{background:#fff6dc;border-radius:14px;padding:10px 12px;margin:10px 0;font-size:16px}
 .zadani{font-size:26px;font-weight:800;margin:10px 0 18px;line-height:1.25;white-space:pre-line}
 .zadani u{color:var(--pri);text-decoration-thickness:3px;text-underline-offset:5px}
+.moznosti.kose{grid-template-columns:1fr 1fr}.moznosti.kose .mozn{text-align:center;font-size:18px;padding:18px 6px 22px;min-height:150px;border-radius:24px}.moznosti.kose .mozn span{display:block;font-size:54px;margin-bottom:8px}
 .moznosti.sest{grid-template-columns:1fr 1fr}.moznosti.sest .mozn{text-align:center;font-size:17px;padding:14px 8px}
 .repro{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--pri2);color:#fff;font-size:30px;border-bottom:5px solid var(--pri);vertical-align:middle;margin-right:10px}
 .repro.velke{width:120px;height:120px;font-size:56px;border-radius:30px;display:grid;margin:20px auto}
@@ -121,7 +122,7 @@ input[type=text]{width:100%;font:inherit;font-size:20px;padding:12px 14px;border
 <script src="pocitani.js"></script>
 <script>
 // ---------- ukládání ----------
-const VERZE = "14. 12. 2026 (6)";
+const VERZE = "14. 12. 2026 (7)";
 const KLIC = "sikula-v1";
 let S;
 try { S = JSON.parse(localStorage.getItem(KLIC)) || {deti: [], aktivni: null}; } catch (e) { S = {deti: [], aktivni: null}; }
@@ -379,7 +380,7 @@ function otazkaEn(pid, oid, i, typ) {
 }
 function otazkaKviz(pid, oid, i) {
  const o = okruh(pid, oid), x = o.otazky[i];
- return {ref: {druh: "kviz", pid, oid, i}, typ: "kviz", nadpis: o.nazev, zadani: x.q, a: x.a, opts: mix([x.a, ...x.spatne]), vysv: x.vysv || ""};
+ return {ref: {druh: "kviz", pid, oid, i}, typ: "kviz", nadpis: o.nazev, zadani: x.q, a: x.a, opts: o.kose ? [...o.kose] : mix([x.a, ...x.spatne]), kose: !!o.kose, vysv: x.vysv || ""};
 }
 function otazkaPribeh(pid, oid, i) {
  const o = okruh(pid, oid), x = o.otazky[i];
@@ -442,7 +443,7 @@ function dalsiOtazka() {
   ${q.sl && q.sl.op !== ":" && dite().podSebou ? `<div class="sloupec"><div>${q.sl.a}</div><div><span>${q.sl.op}</span>${q.sl.b}</div><div class="cara"></div><div class="otaz">?</div></div>`
   : q.zadani ? `<div class="zadani">${q.repro ? `<button class="repro" id="rep">🔊</button>` : ""}${esc(q.zadani).replace(/\*([^*]+)\*/g, "<u>$1</u>")}</div>` : ""}
   ${q.typ === "sloz" ? `<div class="odpoved" id="odp"></div><div class="dlazdice">${q.dlazdice.map((w, i) => `<button class="dl" data-i="${i}">${esc(w)}</button>`).join("")}</div>`
-   : `<div class="moznosti ${q.opts.every(o => o.length <= 2) ? "pismena" : q.opts.length >= 6 && q.opts.every(o => o.length <= 16) ? "sest" : ""}">${q.opts.map((o, i) => `<button class="mozn" data-i="${i}">${esc(o)}</button>`).join("")}</div>`}
+   : `<div class="moznosti ${q.kose ? "kose" : q.opts.every(o => o.length <= 2) ? "pismena" : q.opts.length >= 6 && q.opts.every(o => o.length <= 16) ? "sest" : ""}">${q.opts.map((o, i) => `<button class="mozn" data-i="${i}">${q.kose ? "<span>🧺</span>" : ""}${esc(o)}</button>`).join("")}</div>`}
   ${q.pribeh ? `<button class="ukazpr" style="margin-top:16px" id="ukazpr">📖 Ukázat příběh</button><div class="pribeh hidden" id="prtext">${okruh(q.ref.pid, q.pribeh).text.map(t => `<p>${esc(t)}</p>`).join("")}</div>` : ""}
   <div class="misto"></div>
  </div>
@@ -483,6 +484,10 @@ function dalsiOtazka() {
    L.zvoleno = +b.dataset.i; app.querySelectorAll(".mozn").forEach(x => x.classList.toggle("vyb", x === b));
    if (q.typ === "rekni") rekni(q.opts[L.zvoleno]);
    $("#kontrola").disabled = false;
+   if (q.kose) { // koš: hned vyhodnotit, při správné odpovědi rovnou dál
+    zkontroluj();
+    if (q.opts[L.zvoleno] === q.a) setTimeout(() => { if (L && L.q === q && L.zkontrolovano) zkontroluj(); }, 700);
+   }
   });
  }
  L.zkontrolovano = false;

@@ -395,13 +395,47 @@ function najdiPrislovce() {
   return {q: `Které slovo je příslovce?\n„${v.replace(/\*/g, "")}“`, a: w, spatne: slova.filter(s => s !== w), vysv: `${w} – příslovce. ${rada} ${w[0].toUpperCase() + w.slice(1)}.`};
  })};
 }
+// Třídění do dvou košů: [věta s *podtrženým* slovem, číslo druhu]. Klepnutí na koš hned vyhodnotí.
+const KOS_PREDL = [
+ ["Šli jsme *kolem* rybníka.",7],["Auto projelo *kolem*.",6],["Sedím *vedle* Emy.",7],["Bydlíme hned *vedle*.",6],
+ ["*Naproti* škole je park.",7],["Kamarád bydlí *naproti*.",6],["*Blízko* lesa stojí chata.",7],["Chata je *blízko*.",6],
+ ["Pes běhá *okolo* stromu.",7],["Pes běhá *okolo*.",6],["Kočka spí *pod* stolem.",7],["Míč spadl *dolů*.",6],
+ ["Skočil *přes* kaluž.",7],["Pes čeká *venku*.",6],["Lampa visí *nad* stolem.",7],["Ptáci létají *nahoře*.",6],
+ ["*Za* domem je zahrada.",7],["Kočka sedí *vzadu*.",6],["Jdu *k* babičce.",7],["Babička bydlí *daleko*.",6],
+ ["Sedím *mezi* Emou a Tomášem.",7],["Zůstaň *tady*.",6],["*Podle* mapy půjdeme k hradu.",7],["Pojď *dovnitř*!",6],
+ ["Jdeme *do* školy.",7],["Běž *dopředu*.",6],["Stojím *před* domem.",7],["Klíče jsou *dole*.",6],["Bydlím *u* lesa.",7],["Vlak jede *zpátky*.",6]
+];
+const KOS_PRID = [
+ ["Tomáš má *rychlé* kolo.",2],["Tomáš jede *rychle*.",6],["Anička je *dobrá* kamarádka.",2],["Anička vaří *dobře*.",6],
+ ["Ema má *pěkné* šaty.",2],["Ema kreslí *pěkně*.",6],["Želva je *pomalé* zvíře.",2],["Želva leze *pomalu*.",6],
+ ["Pes má *hlasitý* štěkot.",2],["Pes štěká *hlasitě*.",6],["Myška je *tichá*.",2],["Myška běží *potichu*.",6],
+ ["Klaun měl *veselý* klobouk.",2],["Děti se *vesele* smály.",6],["Cyril byl *smutný*.",2],["Cyril se *smutně* díval z okna.",6],
+ ["Dort je *sladký*.",2],["Dort voní *sladce*.",6],["To je *vysoký* strom.",2],["Pták letí *vysoko*.",6],
+ ["Čeká nás *dlouhá* cesta.",2],["Čekali jsme *dlouho*.",6],["*Dnešní* den je krásný.",2],["*Dnes* jdeme do kina.",6],
+ ["*Ranní* vlak jede v šest.",2],["*Ráno* jede vlak.",6],["Máme *domácí* buchty.",2],["Zůstaneme *doma*.",6],
+ ["Je *krásné* počasí.",2],["Ema zpívá *krásně*.",6],["Tom má *hezký* pokoj.",2],["Tom *hezky* uklidil pokoj.",6]
+];
+const KOS_RADY = {
+ 7: "Za ním stojí jméno (kolem čeho? vedle koho?) → předložka.",
+ 6: "Říká, jak, kde, kam nebo kdy se něco děje → příslovce.",
+ 2: "Říká, jaká je věc nebo osoba (jaký?) → přídavné jméno."
+};
+function kosOkruh(id, nazev, ikona, n1, n2, vety) {
+ const k = [DRUHY[n1 - 1].nazev, DRUHY[n2 - 1].nazev];
+ return {id, nazev, ikona, skupina:"Slovní druhy", kose: k, otazky: vety.map(([v, n]) => {
+  const d = DRUHY[n - 1], w = v.match(/\*([^*]+)\*/)[1];
+  return {q: `„${v}“`, a: d.nazev, spatne: k.filter(x => x !== d.nazev), vysv: `${w} – ${d.nazev}. ${KOS_RADY[n]}`};
+ })};
+}
 CESTINA.push(
  urcovani("sd-ohebne", "Slovní druhy 1–5", "🧩", 5),
  urcovani("sd-vse", "Všech 10 slovních druhů", "🔟", 10),
  najdiDruh(),
  vetyOkruh("sd-veta", "Urči podtržené slovo ve větě", "📝", VETY_DRUHY),
  najdiPrislovce(),
- vetyOkruh("sd-sporne", "Sporná slova", "🤔", VETY_SPORNE)
+ vetyOkruh("sd-sporne", "Sporná slova", "🤔", VETY_SPORNE),
+ kosOkruh("sd-kos-predl", "Do koše: předložka, nebo příslovce?", "🧺", 7, 6, KOS_PREDL),
+ kosOkruh("sd-kos-prid", "Do koše: přídavné jméno, nebo příslovce?", "🧺", 2, 6, KOS_PRID)
 );
 const SKUPINY_IKONY = {"Vyjmenovaná slova": "🔠", "Slovní druhy": "🧩", "Pravopis": "✍️", "Hlásky": "🔤", "Vánoce": "🎄", "Superhrdinové": "🦸", "Mezinárodní dny": "🌍"};
 

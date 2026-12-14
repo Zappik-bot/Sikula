@@ -17,7 +17,7 @@ Instalace na Androidu: Chrome → ⋮ → Přidat na plochu. Komunikace s majite
 - U předmětu: počet otázek (10/20/30, výchozí 20), časovač na otázku, Závod s časem.
 - Matematika: rozsah, operace, volba „Počítat pod sebou“.
 - Skrytý čas lekce + 5 s za chybu → osobní rekordy a graf v „Moje pokroky“, zvlášť pro každé nastavení.
-- Slovní druhy (v `data.js`): kvízy mají 6 možností, špatné se vybírají přednostně z matoucích druhů (`MATOUCI`). Okruhy: určování slov, Najdi slovní druh, Urči podtržené slovo ve větě (`VETY_DRUHY`, slovo v `*hvězdičkách*` se podtrhne), Najdi příslovce ve větě, Sporná slova (`VETY_SPORNE`).
+- Slovní druhy (v `data.js`): kvízy mají 6 možností, špatné se vybírají přednostně z matoucích druhů (`MATOUCI`). Okruhy: určování slov, Najdi slovní druh, Urči podtržené slovo ve větě (`VETY_DRUHY`, slovo v `*hvězdičkách*` se podtrhne), Najdi příslovce ve větě, Sporná slova (`VETY_SPORNE`), Do koše (`KOS_PREDL`, `KOS_PRID`; okruh s `kose:[2 druhy]` – dvě velká tlačítka, klepnutí hned vyhodnotí, správně → automaticky dál).
 - Angličtina se čte hlasem zařízení (preferuje Natural/Google en-GB).
 
 ## Zásady
