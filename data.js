@@ -183,6 +183,25 @@ function vyjmenovana(id, pismeno, slova) {
   vysv: w.replace("_", a) + " – " + (v || (a === "y" || a === "ý" ? "vyjmenované nebo příbuzné slovo, píšeme y/ý" : "není vyjmenované, píšeme i/í"))
  }))};
 }
+// ČEŠTINA — i/y po měkkých a tvrdých souhláskách. Zápis: ["slovo s _", "správné písmeno", "nepovinné vysvětlení"].
+function iYpoSouhlasce() {
+ const druhe = {"y": "i", "i": "y", "ý": "í", "í": "ý"};
+ const tvrde = [
+  ["h_bat se","ý"],["drah_ kámen","ý"],["ch_ba","y"],["ch_tat míč","y"],["ch_trý","y"],["ch_bět","y"],
+  ["k_tka","y"],["k_selý","y"],["k_bl","ý"],["k_vat hlavou","ý"],["r_ba","y"],["r_chle","y"],["r_že","ý"],["r_bník","y"],["r_tíř","y"],["hr_zat","y"],
+  ["d_ně (čteme tvrdě)","ý"],["t_gr (čteme tvrdě)","y"],["t_č (čteme tvrdě)","y"],["t_den (čteme tvrdě)","ý"],["n_ní (čteme tvrdě)","y"],
+  ["Na stole stojí hrnek s k_selým mlékem.","y"],["Udělal jsem ch_bu.","y"]
+ ].map(([w, a, v]) => [w, a, v || "tvrdá souhláska – píšeme tvrdé " + a]);
+ const mekke = [
+  ["ž_rafa","i"],["ž_dle","i"],["ž_vot","i"],["ž_zeň","í"],["š_pka","i"],["š_ška","i"],["š_lený","í"],["č_slo","í"],["č_stý","i"],["č_tat","í"],
+  ["ř_jen","í"],["ř_zek","í"],["ř_dič","i"],["c_bule","i"],["c_tron","i"],["c_rkus","i"],["c_l","í"],["j_dlo","í"],["j_skra","i"],["j_ný","i"],
+  ["d_vadlo (čteme ďivadlo)","i","di čteme měkce jako ďi – píšeme měkké i"],["t_cho (čteme ťicho)","i","ti čteme měkce jako ťi – píšeme měkké i"],["n_c (čteme ňic)","i","ni čteme měkce jako ňi – píšeme měkké i"],
+  ["Ž_rafa má dlouhý krk.","i"],["Maminka krájí c_buli.","i"]
+ ].map(([w, a, v]) => [w, a, v || "měkká souhláska – píšeme měkké " + a]);
+ return {id:"i-y-souhlasky", nazev:"I nebo Y po měkkých a tvrdých", skupina:"Pravopis", ikona:"🔡", otazky: [...tvrde, ...mekke].map(([w, a, v]) => ({
+  q: "Doplň " + (a === "y" || a === "i" ? "i/y" : "í/ý") + ": " + w, a, spatne: [druhe[a]], vysv: w.replace(/ \(čteme.*\)/, "").replace("_", a) + " – " + v
+ }))};
+}
 const CESTINA = [
  vyjmenovana("vyj-b", "B", [
   ["b_dlet","y"],["ob_vatel","y"],["b_t (bydlíme v něm)","y"],["příb_tek","y"],["náb_tek","y"],["dob_tek","y"],
@@ -244,6 +263,22 @@ const CESTINA = [
   {q:"Doplň ú/ů: Jdeme d_.", a:"ů", spatne:["ú"], vysv:"domů – na konci slova píšeme ů"},
   {q:"Doplň ú/ů: V _terý máme tělocvik.", a:"ú", spatne:["ů"], vysv:"úterý – na začátku slova píšeme ú"}
  ]},
+ {id:"souhlasky-mt", nazev:"Měkké a tvrdé souhlásky", skupina:"Pravopis", ikona:"🪶", otazky:[
+  ...["h","ch","k","r","d","t","n"].map(x => ({q:`Souhláska „${x}“ je…`, a:"tvrdá", spatne:["měkká","obojetná"], vysv:"Tvrdé souhlásky: h, ch, k, r, d, t, n – píšeme po nich tvrdé y."})),
+  ...["ž","š","č","ř","c","j","ď","ť","ň"].map(x => ({q:`Souhláska „${x}“ je…`, a:"měkká", spatne:["tvrdá","obojetná"], vysv:"Měkké souhlásky: ž, š, č, ř, c, j, ď, ť, ň – píšeme po nich měkké i."})),
+  ...["b","l","m","p","s","v","z"].map(x => ({q:`Souhláska „${x}“ je…`, a:"obojetná", spatne:["tvrdá","měkká"], vysv:"Obojetné souhlásky: b, f, l, m, p, s, v, z – po nich může být i, nebo y (vyjmenovaná slova)."})),
+  {q:"Po tvrdé souhlásce píšeme…", a:"tvrdé y", spatne:["měkké i"], vysv:"h, ch, k, r, d, t, n + y: hyena, chyba, kyselý, ryba"},
+  {q:"Po měkké souhlásce píšeme…", a:"měkké i", spatne:["tvrdé y"], vysv:"ž, š, č, ř, c, j + i: žirafa, šipka, čistý, řidič, cibule, jiskra"},
+  {q:"Která souhláska je tvrdá?", a:"k", spatne:["ž","č","j"], vysv:"k je tvrdá (h, ch, k, r, d, t, n)"},
+  {q:"Která souhláska je tvrdá?", a:"r", spatne:["ř","š","c"], vysv:"r je tvrdá, ale ř je měkká!"},
+  {q:"Která souhláska je tvrdá?", a:"ch", spatne:["c","č","ž"], vysv:"ch je tvrdá (h, ch, k, r, d, t, n)"},
+  {q:"Která souhláska je měkká?", a:"ř", spatne:["r","k","h"], vysv:"ř je měkká, r je tvrdá"},
+  {q:"Která souhláska je měkká?", a:"c", spatne:["ch","k","d"], vysv:"c je měkká, ch je tvrdá"},
+  {q:"Která souhláska je měkká?", a:"š", spatne:["s","t","n"], vysv:"š je měkká, s je obojetná"},
+  {q:"Která souhláska je obojetná?", a:"m", spatne:["č","h","ř"], vysv:"m je obojetná (b, f, l, m, p, s, v, z)"},
+  {q:"Která souhláska je obojetná?", a:"v", spatne:["j","k","ž"], vysv:"v je obojetná (b, f, l, m, p, s, v, z)"}
+ ]},
+ iYpoSouhlasce(),
  {id:"samohlasky", nazev:"Samohlásky a souhlásky", skupina:"Hlásky", ikona:"🔤", otazky:[
   ...["a","e","i","o","u","y","á","ů"].map(x => ({q:`Písmeno „${x}“ je…`, a:"samohláska", spatne:["souhláska"], vysv:"Samohlásky jsou a, e, i, o, u, y (i s čárkou nebo kroužkem)."})),
   ...["b","k","m","s","t","v","ř","č","l","j"].map(x => ({q:`Písmeno „${x}“ je…`, a:"souhláska", spatne:["samohláska"], vysv:"Souhlásky jsou všechna písmena kromě a, e, i, o, u, y."})),
