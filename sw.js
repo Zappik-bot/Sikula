@@ -1,5 +1,5 @@
 // Offline režim: s internetem stáhne nejnovější verzi, bez internetu použije uloženou.
-const CACHE = 'sikula-3';
+const CACHE = 'sikula-4';
 const SOUBORY = ['./', 'index.html', 'data.js', 'cteni.js', 'pocitani.js', 'manifest.webmanifest', 'ikona-192.png', 'ikona-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SOUBORY)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));

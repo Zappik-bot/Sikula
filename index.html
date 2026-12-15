@@ -15,7 +15,7 @@
 <style>
 :root{--bg:#f4f1ff;--card:#fff;--ink:#231a45;--mut:#6d6690;--pri:#5b3cc4;--pri2:#7c5cff;--line:#e3dcff;--ok:#1f9d55;--okb:#dcf7e8;--bad:#d93a3a;--badb:#ffe3e3;--gold:#ffb703;--fire:#ff6b2c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{overscroll-behavior-y:none;margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
@@ -122,7 +122,7 @@ input[type=text]{width:100%;font:inherit;font-size:20px;padding:12px 14px;border
 <script src="pocitani.js"></script>
 <script>
 // ---------- ukládání ----------
-const VERZE = "14. 12. 2026 (7)";
+const VERZE = "15. 12. 2026 (1)";
 const KLIC = "sikula-v1";
 let S;
 try { S = JSON.parse(localStorage.getItem(KLIC)) || {deti: [], aktivni: null}; } catch (e) { S = {deti: [], aktivni: null}; }
@@ -183,18 +183,37 @@ function anglickyHlas() {
  return en.find(v => /natural/i.test(v.name) && /GB/i.test(v.lang)) || en.find(v => /natural/i.test(v.name)) || en.find(v => /google/i.test(v.name) && /GB/i.test(v.lang)) || en.find(v => /google/i.test(v.name) && /US/i.test(v.lang))
   || en.find(v => /GB/i.test(v.lang)) || en.find(v => /US/i.test(v.lang)) || en[0] || null;
 }
-function rekni(text) {
+// Android Chrome: speak() hned po cancel() se často tiše zahodí a po návratu do aplikace
+// bývá syntéza „pozastavená“. Proto: zrušit jen když něco mluví, chvíli počkat, resume(),
+// a když se řeč do 1,5 s nerozběhne, zkusit to znovu jen s jazykem (bez konkrétního hlasu).
+let promluva = null; // odkaz drží promluvu naživu (jinak ji prohlížeč může zahodit)
+function mluv(vety, jazyk, hlas, rate, konec) {
  if (!umiMluvit) return;
  try {
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  const v = anglickyHlas();
-  u.lang = v ? v.lang.replace("_", "-") : "en-GB"; // jazyk nastavit vždy, jinak Android čte česky
-  if (v) u.voice = v;
-  u.rate = .85;
-  speechSynthesis.speak(u);
+  const s = speechSynthesis, mluvilo = s.speaking || s.pending;
+  if (mluvilo) s.cancel();
+  const id = {};
+  promluva = id;
+  const pust = (sHlasem) => {
+   if (promluva !== id) return;
+   let zacalo = false;
+   id.u = vety.map((t, i) => {
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = sHlasem && hlas ? hlas.lang.replace("_", "-") : jazyk; // jazyk nastavit vždy, jinak Android čte česky
+    if (sHlasem && hlas) u.voice = hlas;
+    u.rate = rate;
+    u.onstart = () => { zacalo = true; };
+    if (i === vety.length - 1 && konec) u.onend = () => { if (promluva === id) konec(); };
+    return u;
+   });
+   try { s.resume(); } catch (e) {}
+   id.u.forEach(u => s.speak(u));
+   if (sHlasem && hlas) setTimeout(() => { if (promluva === id && !zacalo && !s.speaking) { s.cancel(); setTimeout(() => pust(false), 100); } }, 1500);
+  };
+  if (mluvilo) setTimeout(() => pust(true), 150); else pust(true);
  } catch (e) {}
 }
+const rekni = text => mluv([text], "en-GB", anglickyHlas(), .85);
 
 // Český hlas pro čtení příběhů. Dlouhý text čteme po větách, jinak ho některé telefony utnou.
 function ceskyHlas() {
@@ -203,19 +222,10 @@ function ceskyHlas() {
  return cs.find(v => /natural/i.test(v.name)) || cs.find(v => /google/i.test(v.name)) || cs[0] || null;
 }
 function prectiCesky(text, konec) {
- if (!umiMluvit) return;
- try {
-  speechSynthesis.cancel();
-  const v = ceskyHlas(), vety = text.match(/[^.!?…]+[.!?…]+[“"]?\s*|[^.!?…]+$/g) || [text];
-  vety.forEach((t, i) => {
-   const u = new SpeechSynthesisUtterance(t.trim());
-   u.lang = v ? v.lang.replace("_", "-") : "cs-CZ"; if (v) u.voice = v; u.rate = .9;
-   if (i === vety.length - 1 && konec) u.onend = konec;
-   speechSynthesis.speak(u);
-  });
- } catch (e) {}
+ const vety = (text.match(/[^.!?…]+[.!?…]+[“"]?\s*|[^.!?…]+$/g) || [text]).map(t => t.trim()).filter(Boolean);
+ mluv(vety, "cs-CZ", ceskyHlas(), .9, konec);
 }
-const ticho = () => { try { if (umiMluvit) speechSynthesis.cancel(); } catch (e) {} };
+const ticho = () => { promluva = null; try { if (umiMluvit) speechSynthesis.cancel(); } catch (e) {} };
 
 function konfety() {
  const barvy = ["#ffb703", "#7c5cff", "#1f9d55", "#ff6b2c", "#3ab0ff", "#ff4d8d"];
@@ -275,7 +285,7 @@ function nastaveni(d, pid) {
  return v;
 }
 function obrDomu() {
- stopCas();
+ stopCas(); smazLekci();
  const d = dite(); if (!d) return obrProfily();
  const dnes = d.dnes && d.dnes.den === den() ? d.dnes.hvezdy : 0;
  const odemceno = Math.floor(d.hvezdy / 20);
@@ -397,6 +407,24 @@ function zRef(ref) {
 
 // ---------- lekce ----------
 let L;
+// Rozpracovaná lekce se průběžně ukládá, aby ji obnovení stránky (stažení prstem dolů,
+// nová verze aplikace, zavření tabletem) nesmazalo. Platí 3 hodiny.
+const KLIC_L = "sikula-lekce";
+function ulozLekci(obr, preskocit) {
+ try { localStorage.setItem(KLIC_L, JSON.stringify({dite: S.aktivni, t: Date.now(), obr,
+  L: {...L, q: null, zvoleno: null, slozeno: [], zkontrolovano: false, fronta: L.fronta.slice(preskocit ? 1 : 0), uzChybne: [...L.uzChybne]}})); } catch (e) {}
+}
+const smazLekci = () => { try { localStorage.removeItem(KLIC_L); } catch (e) {} };
+function obnovLekci() {
+ try {
+  const z = JSON.parse(localStorage.getItem(KLIC_L));
+  if (!z || z.dite !== S.aktivni || !dite() || Date.now() - z.t > 3 * 3600 * 1000) return false;
+  L = {...z.L, uzChybne: new Set(z.L.uzChybne)};
+  if (z.obr === "cteni") { const o = okruh(L.nast.pid, L.nast.oid); if (!o) return false; obrCteni(o, L.nast.pid); }
+  else dalsiOtazka();
+  return true;
+ } catch (e) { smazLekci(); return false; }
+}
 function spustLekci(nast) {
  const d = dite(); let fronta = [];
  if (nast.druh === "predmet" && predmet(nast.pid).pribehy) {
@@ -407,6 +435,7 @@ function spustLekci(nast) {
   fronta.forEach(q => q.okruh = o.id);
   nast.oid = o.id;
   L = {nast, cas: 0, puvodni: [...fronta], fronta, celkem: fronta.length, hotovo: 0, spravne: 0, chyb: 0, opraveno: 0, uzChybne: new Set()};
+  ulozLekci("cteni");
   return obrCteni(o, nast.pid);
  }
  if (nast.druh === "predmet") {
@@ -432,7 +461,8 @@ function spustLekci(nast) {
 }
 
 function dalsiOtazka() {
- if (!L.fronta.length) return konecLekce();
+ if (!L.fronta.length) { smazLekci(); return konecLekce(); }
+ ulozLekci("otazka");
  const q = L.fronta[0]; L.q = q; L.zvoleno = null; L.slozeno = [];
  app.innerHTML = `<div class="lhead"><button class="zavrit" id="x">✕</button><div class="lprog"><i style="width:${L.hotovo / L.celkem * 100}%"></i></div></div>
  <div class="wrap" style="padding-top:4px">
@@ -530,7 +560,7 @@ function zkontroluj() {
  if (q.mluv) rekni(q.mluv);
  app.querySelector(".lprog i").style.width = (L.hotovo / L.celkem * 100) + "%";
  $("#kontrola").textContent = "Pokračovat"; $("#kontrola").disabled = false;
- uloz();
+ uloz(); ulozLekci("otazka", true);
 }
 
 // ---------- obrazovka: čtení příběhu (před otázkami) ----------
@@ -651,7 +681,7 @@ function obrSbirka() {
 }
 
 // ---------- start ----------
-dite() ? obrDomu() : obrProfily();
+if (!obnovLekci()) dite() ? obrDomu() : obrProfily();
 if ("serviceWorker" in navigator) {
  navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {});
  let obnoveno = false; const meloSW = !!navigator.serviceWorker.controller; // když se stáhne nová verze, stránka se jednou sama obnoví
